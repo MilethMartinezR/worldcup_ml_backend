@@ -1,0 +1,46 @@
+timestamp,stadium,city,home_team,away_team,attendance,year,prediction,confidence,prob_win,prob_draw,prob_loss,interpretation
+2026-05-21T15:28:35.720686,Arena Da Baixada,Rio De Janeiro,Brazil,Germany,70000.0,2026,loss,0.5893,0.1713,0.2394,0.5893,Germany gana
+2026-05-21T15:28:54.433881,Arena Da Baixada,Rio De Janeiro,Germany,Brazil,70000.0,2026,loss,0.5921,0.1164,0.2914,0.5921,Brazil gana
+2026-05-21T15:29:12.902061,Arena Da Baixada,Rio De Janeiro,brazil,germany,70000.0,2026,loss,0.5893,0.1713,0.2394,0.5893,germany gana
+2026-05-21T15:29:39.166270,Arena Da Baixada,Rio De Janeiro,brazil,Colombia,70000.0,2026,loss,0.5919,0.1694,0.2387,0.5919,Colombia gana
+2026-05-21T15:29:51.178528,Arena Da Baixada,Rio De Janeiro,Colombia,Brazil,70000.0,2026,loss,0.5817,0.1223,0.296,0.5817,Brazil gana
+2026-05-21T15:32:57.629847,Pocitos,Montevideo,France,Mexico,4444.0,2026,win,0.8328,0.8328,0.117,0.0503,France gana
+2026-05-21T15:36:01.542471,Giovanni Berta,Florence,Italy,Spain,70000.0,2026,win,0.4159,0.4159,0.2929,0.2912,Italy gana
+2026-05-21T15:40:44.879819,Estadio Do Maracana,Rio De Janeiro,BRAZIL,GERMANY,74728.0,2026,loss,0.4673,0.4086,0.1241,0.4673,GERMANY gana
+2026-05-21T15:43:13.704140,Arena Pantanal,Cuiaba,BRAZIL,GERMANY,74728.0,2026,loss,0.5236,0.2887,0.1877,0.5236,GERMANY gana
+2026-05-21T15:46:33.205343,Arena Pantanal,Cuiaba,BRAZIL,GERMANY,1.0,2026,draw,0.4067,0.3222,0.4067,0.2711,Empate
+2026-05-21T15:47:03.140203,Arena Pantanal,Cuiaba,BRAZIL,GERMANY,10.0,2026,draw,0.4067,0.3222,0.4067,0.2711,Empate
+2026-05-21T15:47:09.795063,Arena Pantanal,Cuiaba,BRAZIL,GERMANY,100.0,2026,draw,0.4067,0.3222,0.4067,0.2711,Empate
+2026-05-21T15:47:23.796552,Arena Pantanal,Cuiaba,BRAZIL,GERMANY,1000.0,2026,draw,0.4067,0.3222,0.4067,0.2711,Empate
+2026-05-21T15:47:32.039048,Arena Pantanal,Cuiaba,BRAZIL,GERMANY,10000.0,2026,draw,0.4014,0.3275,0.4014,0.2711,Empate
+2026-05-21T15:47:37.770528,Arena Pantanal,Cuiaba,BRAZIL,GERMANY,100000.0,2026,loss,0.5243,0.288,0.1877,0.5243,GERMANY gana
+2026-05-21T15:47:55.566565,Arena Pantanal,Cuiaba,BRAZIL,GERMANY,50000.0,2026,loss,0.5053,0.3157,0.1789,0.5053,GERMANY gana
+2026-05-21T15:48:22.747192,Arena Pantanal,Cuiaba,BRAZIL,GERMANY,200000.0,2026,loss,0.5243,0.288,0.1877,0.5243,GERMANY gana
+2026-05-21T15:48:43.537929,Arena Pantanal,Cuiaba,BRAZIL,GERMANY,10000.0,2026,draw,0.4014,0.3275,0.4014,0.2711,Empate
+2026-05-21T15:54:02.192150,Estadio Azteca,Mexico City,FRANCIA,BELGICA,10000.0,2026,win,0.5563,0.5563,0.2922,0.1515,FRANCIA gana
+2026-05-21T15:54:30.128321,Estadio Azteca,Mexico City,BELGICA,FRANCIA,10000.0,2026,win,0.5563,0.5563,0.2922,0.1515,BELGICA gana
+2026-05-21T15:54:50.132634,Estadio Azteca,Mexico City,France,Belgium,10000.0,2026,win,0.5395,0.5395,0.316,0.1445,France gana
+2026-05-21T15:55:04.444592,Estadio Azteca,Mexico City,Belgium,France,10000.0,2026,win,0.5481,0.5481,0.2698,0.1821,Belgium gana
+2026-05-21T15:56:44.527747,Estadio Azteca,Mexico City,BRAZ,France,10000.0,2026,win,0.5761,0.5761,0.2595,0.1643,BRAZ gana
+2026-05-21T15:56:54.589022,Estadio Azteca,Mexico City,Brazil,ALEMANIA,10000.0,2026,win,0.5394,0.5394,0.3099,0.1507,Brazil gana
+2026-05-21T15:56:59.671205,Estadio Azteca,Mexico City,Brazil,ALEMANIA,10000.0,2026,win,0.5394,0.5394,0.3099,0.1507,Brazil gana
+2026-05-21T17:28:45.622488,Estadio Do Maracana,Rio De Janeiro,France,Belgium,70000.0,2026,win,0.594,0.594,0.0958,0.3102,France gana
+2026-05-21T17:28:59.916879,Estadio Do Maracana,Rio De Janeiro,Belgium,France,70000.0,2026,win,0.4906,0.4906,0.3318,0.1776,Belgium gana
+2026-05-21T17:30:21.220827,Estadio Do Maracana,Rio De Janeiro,France,Belgium,70000.0,2026,win,0.594,0.594,0.0958,0.3102,France gana
+2026-05-21T17:45:54.665717,Estadio Do Maracana,Rio De Janeiro,France,Belgium,70000.0,2026,win,0.594,0.594,0.0958,0.3102,France gana
+2026-05-21T17:46:09.894794,Estadio Do Maracana,Rio De Janeiro,Belgium,France,70000.0,2026,win,0.4906,0.4906,0.3318,0.1776,Belgium gana
+2026-05-21T17:51:35.348016,Estadio Do Maracana,Rio De Janeiro,Brazil,Germany,70000.0,2026,loss,0.9214,0.0084,0.0702,0.9214,Germany gana
+2026-05-21T17:51:48.974979,Estadio Do Maracana,Rio De Janeiro,Germany,Brazil,70000.0,2026,loss,0.8693,0.0136,0.1171,0.8693,Brazil gana
+2026-05-21T17:52:02.930870,Estadio Do Maracana,Rio De Janeiro,Brazil,Germany,70000.0,2026,loss,0.9214,0.0084,0.0702,0.9214,Germany gana
+2026-05-21T17:52:31.246685,Estadio Do Maracana,Rio De Janeiro,Belgium,France,70000.0,2026,win,0.4906,0.4906,0.3318,0.1776,Belgium gana
+2026-05-21T17:52:51.018651,Estadio Do Maracana,Rio De Janeiro,France,Belgium,70000.0,2026,win,0.594,0.594,0.0958,0.3102,France gana
+2026-05-21T18:00:06.570458,Estadio Do Maracana,Rio De Janeiro,France,Belgium,70000.0,2026,win,0.594,0.594,0.0958,0.3102,France gana
+2026-05-21T18:00:19.373696,Estadio Do Maracana,Rio De Janeiro,Belgium,France,70000.0,2026,win,0.4906,0.4906,0.3318,0.1776,Belgium gana
+2026-05-21T18:03:01.251096,Estadio Do Maracana,Rio De Janeiro,Colombia,Uruguay,70000.0,2026,win,0.8521,0.8521,0.0514,0.0966,Colombia gana
+2026-05-21T18:03:16.311932,Estadio Do Maracana,Rio De Janeiro,Colombia,Uruguay,1.0,2026,win,0.7619,0.7619,0.1369,0.1012,Colombia gana
+2026-05-21T18:03:34.645387,Estadio Do Maracana,Rio De Janeiro,Colombia,Uruguay,200000.0,2026,win,0.8412,0.8412,0.055,0.1038,Colombia gana
+2026-05-21T18:03:54.018660,Estadio Do Maracana,Rio De Janeiro,Uruguay,Colombia,200000.0,2026,win,0.7661,0.7661,0.079,0.1549,Uruguay gana
+2026-05-21T18:32:36.443992,Estadio Do Maracana,Rio De Janeiro,Colombia,Uruguay,70000.0,2026,win,0.8521,0.8521,0.0514,0.0966,Colombia gana
+2026-05-21T18:34:48.773192,Estadio Do Maracana,Rio De Janeiro,Uruguay,Colombia,70000.0,2026,win,0.7828,0.7828,0.0739,0.1433,Uruguay gana
+2026-05-21T18:50:43.805479,Estadio Do Maracana,Rio De Janeiro,Uruguay,Colombia,70000.0,2026,win,0.7828,0.7828,0.0739,0.1433,Uruguay gana
+2026-05-21T18:50:55.791612,Estadio Do Maracana,Rio De Janeiro,Colombia,Uruguay,70000.0,2026,win,0.8521,0.8521,0.0514,0.0966,Colombia gana

@@ -1,0 +1,162 @@
+{
+  "model": "KMeans",
+  "features": [
+    "stadium_avg_home_goals",
+    "stadium_avg_away_goals",
+    "stadium_avg_attendance_norm",
+    "stadium_home_win_rate",
+    "stadium_avg_goal_diff"
+  ],
+  "k_optimal": 2,
+  "silhouette_score": 0.3458,
+  "inertia": 579.29,
+  "k_analysis": {
+    "k_values": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "inertias": [
+      579.2945427940431,
+      468.16091670522883,
+      395.7326572682565,
+      344.3992866216988,
+      310.6432979786119,
+      282.57590835144606,
+      251.61403740400175
+    ],
+    "silhouettes": [
+      0.34584548574116053,
+      0.2549969184347556,
+      0.2588735220305673,
+      0.2635269790501687,
+      0.23362326723950994,
+      0.2309065457987799,
+      0.23680842697488252
+    ],
+    "k_elbow": 4,
+    "k_silhouette": 2,
+    "k_optimal": 2
+  },
+  "cluster_profiles": [
+    {
+      "cluster_id": 0,
+      "n_matches": 606,
+      "label": "Resultado equilibrado",
+      "feature_stats": {
+        "stadium_avg_home_goals": {
+          "mean": 1.3861,
+          "std": 0.5216,
+          "min": 0.0,
+          "max": 3.0
+        },
+        "stadium_avg_away_goals": {
+          "mean": 1.1122,
+          "std": 0.4821,
+          "min": 0.0,
+          "max": 3.0
+        },
+        "stadium_avg_attendance_norm": {
+          "mean": 0.4788,
+          "std": 0.2018,
+          "min": 0.0754,
+          "max": 0.9922
+        },
+        "stadium_home_win_rate": {
+          "mean": 0.4571,
+          "std": 0.2126,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "stadium_avg_goal_diff": {
+          "mean": 0.2739,
+          "std": 0.6702,
+          "min": -2.0,
+          "max": 1.6
+        }
+      },
+      "result_distribution": {
+        "win": 0.4571,
+        "loss": 0.2805,
+        "draw": 0.2624
+      },
+      "top_stadiums": [
+        "Estadio Azteca",
+        "Jalisco",
+        "Olympiastadion",
+        "Nou Camp - Estadio Le�N",
+        "Estadio Nacional"
+      ]
+    },
+    {
+      "cluster_id": 1,
+      "n_matches": 246,
+      "label": "Alta tasa victoria local | baja asistencia",
+      "feature_stats": {
+        "stadium_avg_home_goals": {
+          "mean": 2.8577,
+          "std": 0.9999,
+          "min": 1.3333,
+          "max": 8.0
+        },
+        "stadium_avg_away_goals": {
+          "mean": 0.8008,
+          "std": 0.5427,
+          "min": 0.0,
+          "max": 5.0
+        },
+        "stadium_avg_attendance_norm": {
+          "mean": 0.2899,
+          "std": 0.1951,
+          "min": 0.0,
+          "max": 1.0
+        },
+        "stadium_home_win_rate": {
+          "mean": 0.8577,
+          "std": 0.1475,
+          "min": 0.5,
+          "max": 1.0
+        },
+        "stadium_avg_goal_diff": {
+          "mean": 2.0569,
+          "std": 0.9593,
+          "min": 1.0,
+          "max": 8.0
+        }
+      },
+      "result_distribution": {
+        "win": 0.8577,
+        "draw": 0.126,
+        "loss": 0.0163
+      },
+      "top_stadiums": [
+        "Estadio Centenario",
+        "Nacional",
+        "Parc Des Princes",
+        "Stade V�Lodrome",
+        "Maracan� - Est�Dio Jornalista M�Rio Filho"
+      ]
+    }
+  ],
+  "centroids": {
+    "0": {
+      "stadium_avg_home_goals": 1.3384275403454708,
+      "stadium_avg_away_goals": 1.1418914678838854,
+      "stadium_avg_attendance_norm": 0.430224606187223,
+      "stadium_home_win_rate": 0.4169672705132117,
+      "stadium_avg_goal_diff": 0.196536072461585
+    },
+    "1": {
+      "stadium_avg_home_goals": 3.0631204333585282,
+      "stadium_avg_away_goals": 0.8642983119173595,
+      "stadium_avg_attendance_norm": 0.2337370018505487,
+      "stadium_home_win_rate": 0.8859284454522551,
+      "stadium_avg_goal_diff": 2.198822121441169
+    }
+  },
+  "n_samples": 181
+}

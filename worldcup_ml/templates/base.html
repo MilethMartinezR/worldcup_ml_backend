@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}WorldCup ML{% endblock %} · UPTC</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- ── Navbar ── -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <span class="brand-icon">⚽</span>
+      <span class="brand-text">WorldCup <strong>ML</strong></span>
+      <span class="brand-sub">UPTC</span>
+    </div>
+    <ul class="navbar-links">
+      <li><a href="{{ url_for('main.index') }}" class="{% if request.endpoint == 'main.index' %}active{% endif %}">Dashboard</a></li>
+      <li><a href="{{ url_for('prediccion.prediccion_form') }}" class="{% if request.blueprint == 'prediccion' %}active{% endif %}">Predicción</a></li>
+      <li><a href="{{ url_for('eda.eda') }}" class="{% if request.blueprint == 'eda' %}active{% endif %}">EDA</a></li>
+      <li><a href="{{ url_for('cluster.clusteres') }}" class="{% if request.blueprint == 'cluster' %}active{% endif %}">Clústeres</a></li>
+      <li><a href="{{ url_for('metricas.metricas') }}" class="{% if request.blueprint == 'metricas' %}active{% endif %}">Métricas</a></li>
+      <li><a href="{{ url_for('historial.historial') }}" class="{% if request.blueprint == 'historial' %}active{% endif %}">Historial</a></li>
+    </ul>
+  </nav>
+
+  <!-- ── Contenido principal ── -->
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ── Footer ── -->
+  <footer class="footer">
+    <p>WorldCup ML · Universidad Pedagógica y Tecnológica de Colombia — UPTC · Electiva II: Machine Learning Aplicado</p>
+    <p>Hugo Andrés Vergara Sánchez &amp; Mileth Yonady Martínez Rojas · Ing. Viviana Alexandra Villanueva Cipagauta</p>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

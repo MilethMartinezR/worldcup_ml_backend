@@ -1,0 +1,102 @@
+{
+  "model": "RandomForestClassifier",
+  "features": [
+    "team_a_win_rate",
+    "team_b_win_rate",
+    "team_a_avg_goals_scored",
+    "team_b_avg_goals_scored",
+    "team_a_avg_goals_conceded",
+    "team_b_avg_goals_conceded",
+    "head_to_head_a_wins",
+    "head_to_head_b_wins",
+    "Attendance",
+    "Year"
+  ],
+  "target": "result",
+  "classes": [
+    "draw",
+    "team_a",
+    "team_b"
+  ],
+  "train_accuracy": 0.865,
+  "train_f1_macro": 0.8579,
+  "cv_f1_macro_mean": 0.6664,
+  "cv_f1_macro_std": 0.0164,
+  "best_params": {
+    "n_estimators": 200,
+    "max_depth": 10,
+    "min_samples_leaf": 5,
+    "max_features": "sqrt",
+    "class_weight": "balanced",
+    "random_state": 42,
+    "n_jobs": -1
+  },
+  "confusion_matrix": [
+    [
+      316,
+      34,
+      30
+    ],
+    [
+      25,
+      621,
+      48
+    ],
+    [
+      52,
+      41,
+      537
+    ]
+  ],
+  "classification_report": {
+    "draw": {
+      "precision": 0.8040712468193384,
+      "recall": 0.8315789473684211,
+      "f1-score": 0.8175937904269082,
+      "support": 380.0
+    },
+    "team_a": {
+      "precision": 0.8922413793103449,
+      "recall": 0.8948126801152738,
+      "f1-score": 0.8935251798561151,
+      "support": 694.0
+    },
+    "team_b": {
+      "precision": 0.8731707317073171,
+      "recall": 0.8523809523809524,
+      "f1-score": 0.8626506024096385,
+      "support": 630.0
+    },
+    "accuracy": 0.8650234741784038,
+    "macro avg": {
+      "precision": 0.8564944526123335,
+      "recall": 0.8595908599548824,
+      "f1-score": 0.8579231908975539,
+      "support": 1704.0
+    },
+    "weighted avg": {
+      "precision": 0.8655282582208553,
+      "recall": 0.8650234741784038,
+      "f1-score": 0.8651772269368787,
+      "support": 1704.0
+    }
+  },
+  "feature_importances": {
+    "head_to_head_a_wins": 0.19464728406851525,
+    "head_to_head_b_wins": 0.14316964895797882,
+    "team_b_win_rate": 0.10288798867297828,
+    "Attendance": 0.09731327820323367,
+    "team_a_avg_goals_scored": 0.08307908412723097,
+    "team_a_win_rate": 0.0823172431706374,
+    "team_b_avg_goals_scored": 0.08162844614625721,
+    "team_a_avg_goals_conceded": 0.07290729942190258,
+    "team_b_avg_goals_conceded": 0.07120609654001463,
+    "Year": 0.0708436306912512
+  },
+  "n_samples": 1704,
+  "class_distribution": {
+    "win": 662,
+    "loss": 662,
+    "draw": 380
+  }
+}

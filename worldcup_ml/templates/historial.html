@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Historial{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem">
+    <div>
+      <h1>Historial de Predicciones</h1>
+      <p class="page-subtitle">{{ predictions | length }} predicción(es) registradas</p>
+    </div>
+    {% if predictions %}
+    <form method="POST" action="{{ url_for('historial.historial_clear') }}"
+          onsubmit="return confirm('¿Borrar todo el historial?')">
+      <button type="submit" class="btn btn-danger btn-sm">🗑 Borrar historial</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if predictions %}
+<section class="section">
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Partido</th>
+          <th>Estadio / Ciudad</th>
+          <th>Asist.</th>
+          <th>Año</th>
+          <th>Predicción</th>
+          <th>Confianza</th>
+          <th>P(win)</th>
+          <th>P(draw)</th>
+          <th>P(loss)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in predictions %}
+        <tr>
+          <td>{{ p.timestamp[:16] | replace('T',' ') if p.timestamp else '—' }}</td>
+          <td>{{ p.home_team }} <span class="vs">vs</span> {{ p.away_team }}</td>
+          <td>{{ p.stadium }}<br><small>{{ p.city }}</small></td>
+          <td>{{ "{:,.0f}".format(p.attendance | float) if p.attendance else '—' }}</td>
+          <td>{{ p.year }}</td>
+          <td><span class="badge badge-{{ p.prediction }}">{{ p.interpretation if p.interpretation else p.prediction }}</span></td>
+          <td>{{ (p.confidence | float * 100) | round(1) }}%</td>
+          <td>{{ (p.prob_win | float * 100) | round(1) }}%</td>
+          <td>{{ (p.prob_draw | float * 100) | round(1) }}%</td>
+          <td>{{ (p.prob_loss | float * 100) | round(1) }}%</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% else %}
+<section class="section">
+  <div class="empty-state">
+    <span class="empty-icon">📋</span>
+    <p>Aún no hay predicciones registradas.</p>
+    <a href="{{ url_for('prediccion.prediccion_form') }}" class="btn btn-primary">Hacer primera predicción →</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

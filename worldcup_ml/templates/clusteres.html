@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Clústeres{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Clústeres K-Means</h1>
+  <p class="page-subtitle">Agrupación de estadios y partidos por patrones de comportamiento</p>
+</div>
+
+{% if meta %}
+<!-- ── Resumen del modelo ── -->
+<section class="section">
+  <h2 class="section-title">Parámetros del Modelo</h2>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-value">{{ meta.k_optimal }}</div><div class="stat-label">K óptimo</div></div>
+    <div class="stat-card"><div class="stat-value">{{ meta.silhouette_score }}</div><div class="stat-label">Índice de silueta</div></div>
+    <div class="stat-card"><div class="stat-value">{{ meta.inertia }}</div><div class="stat-label">Inercia</div></div>
+    <div class="stat-card"><div class="stat-value">{{ meta.n_samples }}</div><div class="stat-label">Estadios analizados</div></div>
+  </div>
+</section>
+
+<!-- ── Método del codo + silueta ── -->
+{% if k_analysis %}
+<section class="section">
+  <h2 class="section-title">Selección de K</h2>
+  <div class="two-col-grid">
+    <div class="chart-container"><canvas id="chartElbow"></canvas></div>
+    <div class="chart-container"><canvas id="chartSilhouette"></canvas></div>
+  </div>
+</section>
+{% endif %}
+{% endif %}
+
+<!-- ── Perfiles de clústeres ── -->
+{% if profiles %}
+<section class="section">
+  <h2 class="section-title">Perfiles de Clústeres</h2>
+  <div class="cluster-grid">
+    {% for p in profiles %}
+    <div class="cluster-profile-card cluster-color-{{ p.cluster_id % 6 }}">
+      <div class="cluster-header">
+        <span class="cluster-id-badge">Clúster {{ p.cluster_id }}</span>
+        <span class="cluster-n">{{ p.n_matches }} partidos</span>
+      </div>
+      <div class="cluster-label">{{ p.label }}</div>
+
+      {% if p.result_distribution %}
+      <h4>Distribución de resultados</h4>
+      <div class="mini-bars">
+        {% for res, pct in p.result_distribution.items() %}
+        <div class="mini-bar-row">
+          <span class="mini-bar-label">{{ 'Victoria local' if res == 'win' else ('Empate' if res == 'draw' else 'Vic. visitante') }}</span>
+          <div class="mini-bar-track">
+            <div class="mini-bar-fill mini-bar-{{ res }}" style="width:{{ (pct * 100) | round(1) }}%"></div>
+          </div>
+          <span class="mini-bar-pct">{{ (pct * 100) | round(1) }}%</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if p.feature_stats %}
+      <h4>Estadísticas clave</h4>
+      <div class="feature-stats">
+        {% for feat, stats in p.feature_stats.items() %}
+        <div class="feat-row">
+          <span class="feat-name">{{ feat | replace('stadium_', '') | replace('_', ' ') | title }}</span>
+          <span class="feat-val">{{ stats.mean }} ± {{ stats.std }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if p.top_stadiums %}
+      <h4>Estadios representativos</h4>
+      <div class="stadium-tags">
+        {% for s in p.top_stadiums %}<span class="stadium-tag">{{ s }}</span>{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- ── Gráfico radar de centroides ── -->
+{% if profiles and profiles | length > 0 %}
+<section class="section">
+  <h2 class="section-title">Comparación de Clústeres</h2>
+  <div class="chart-container chart-small">
+    <canvas id="chartClusterCompare"></canvas>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const COLORS6 = ['#3b82f6','#22c55e','#f59e0b','#ef4444','#8b5cf6','#14b8a6'];
+
+{% if k_analysis %}
+// ── Método del codo ────────────────────────────────────────────────────────
+new Chart(document.getElementById('chartElbow'), {
+  type: 'line',
+  data: {
+    labels: {{ k_analysis.k_values | tojson }},
+    datasets: [{
+      label: 'Inercia',
+      data: {{ k_analysis.inertias | tojson }},
+      borderColor: '#3b82f6', backgroundColor: '#3b82f630',
+      fill: true, tension: 0.3, pointRadius: 5
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { title: { display: true, text: 'Método del Codo — Inercia vs K' } },
+    scales: { y: { beginAtZero: false } }
+  }
+});
+
+// ── Índice de silueta ──────────────────────────────────────────────────────
+new Chart(document.getElementById('chartSilhouette'), {
+  type: 'bar',
+  data: {
+    labels: {{ k_analysis.k_values | tojson }},
+    datasets: [{
+      label: 'Índice de silueta',
+      data: {{ k_analysis.silhouettes | tojson }},
+      backgroundColor: {{ k_analysis.k_values | tojson }}.map(
+        (k,i) => k === {{ k_analysis.k_optimal }} ? '#22c55e' : '#3b82f660'
+      ),
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { title: { display: true, text: 'Índice de silueta por K (verde = óptimo)' } },
+    scales: { y: { beginAtZero: true, max: 1 } }
+  }
+});
+{% endif %}
+
+{% if profiles and profiles | length > 0 %}
+// ── Radar comparación clústeres ────────────────────────────────────────────
+const profileData = {{ profiles | tojson }};
+const featureLabels = profileData[0]?.feature_stats
+  ? Object.keys(profileData[0].feature_stats).map(f =>
+      f.replace('stadium_','').replace(/_/g,' '))
+  : [];
+
+const radarDatasets = profileData.map((p, i) => ({
+  label: `Clúster ${p.cluster_id}`,
+  data: p.feature_stats ? Object.values(p.feature_stats).map(s => s.mean) : [],
+  borderColor: COLORS6[i % 6],
+  backgroundColor: COLORS6[i % 6] + '30',
+}));
+
+if (featureLabels.length > 0) {
+  new Chart(document.getElementById('chartClusterCompare'), {
+    type: 'radar',
+    data: { labels: featureLabels, datasets: radarDatasets },
+    options: {
+      responsive: true,
+      plugins: { title: { display: true, text: 'Comparación de centroides por clúster' }, legend: { position: 'bottom' } }
+    }
+  });
+}
+{% endif %}
+</script>
+{% endblock %}

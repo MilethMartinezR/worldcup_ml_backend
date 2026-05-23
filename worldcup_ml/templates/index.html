@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Dashboard</h1>
+  <p class="page-subtitle">Efecto del Estadio y Contexto del Partido en el Resultado de la Copa Mundial</p>
+</div>
+
+<!-- ── Estado del sistema ── -->
+<section class="section">
+  <h2 class="section-title">Estado del Sistema</h2>
+  <div class="status-grid">
+    <div class="status-card {% if status.dataset_available %}status-ok{% else %}status-warn{% endif %}">
+      <span class="status-icon">{{ '✅' if status.dataset_available else '⚠️' }}</span>
+      <span class="status-label">Dataset</span>
+      <span class="status-value">{{ 'Disponible' if status.dataset_available else 'No encontrado' }}</span>
+    </div>
+    <div class="status-card {% if status.supervised_available %}status-ok{% else %}status-warn{% endif %}">
+      <span class="status-icon">{{ '✅' if status.supervised_available else '⚠️' }}</span>
+      <span class="status-label">Random Forest</span>
+      <span class="status-value">{{ 'Cargado' if status.supervised_available else 'Sin .pkl' }}</span>
+    </div>
+    <div class="status-card {% if status.clustering_available %}status-ok{% else %}status-warn{% endif %}">
+      <span class="status-icon">{{ '✅' if status.clustering_available else '⚠️' }}</span>
+      <span class="status-label">K-Means</span>
+      <span class="status-value">{{ 'Cargado' if status.clustering_available else 'Sin .pkl' }}</span>
+    </div>
+    <div class="status-card status-info">
+      <span class="status-icon">📋</span>
+      <span class="status-label">Predicciones</span>
+      <span class="status-value">{{ status.history_count }}</span>
+    </div>
+  </div>
+</section>
+
+{% if not status.supervised_available %}
+<div class="alert alert-warning">
+  <strong>⚠️ Modelos no encontrados.</strong>
+  Ejecuta primero: <code>python train_all.py --data data/WorldCupMatches.csv</code>
+  para entrenar y serializar los pipelines.
+</div>
+{% endif %}
+
+<!-- ── Estadísticas del dataset ── -->
+{% if stats and not stats.get('error') %}
+<section class="section">
+  <h2 class="section-title">Resumen del Dataset</h2>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.total_matches }}</div>
+      <div class="stat-label">Partidos</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.total_stadiums }}</div>
+      <div class="stat-label">Estadios</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.total_cities }}</div>
+      <div class="stat-label">Ciudades</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.total_teams }}</div>
+      <div class="stat-label">Selecciones</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.year_range[0] }}–{{ stats.year_range[1] }}</div>
+      <div class="stat-label">Período</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ "{:,.0f}".format(stats.avg_attendance) }}</div>
+      <div class="stat-label">Asistencia promedio</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.avg_goals_per_match }}</div>
+      <div class="stat-label">Goles / partido</div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ── Resumen de modelos ── -->
+<div class="two-col-grid">
+  {% if sup_meta %}
+  <section class="section">
+    <h2 class="section-title">Modelo Supervisado</h2>
+    <div class="model-summary">
+      <div class="model-row"><span>Tipo</span><strong>Random Forest Classifier</strong></div>
+      <div class="model-row"><span>Accuracy (train)</span><strong>{{ (sup_meta.train_accuracy * 100) | round(1) }}%</strong></div>
+      <div class="model-row"><span>F1-macro (CV)</span><strong>{{ (sup_meta.cv_f1_macro_mean * 100) | round(1) }}% ± {{ (sup_meta.cv_f1_macro_std * 100) | round(1) }}%</strong></div>
+      <div class="model-row"><span>Clases</span><strong>{{ sup_meta.classes | join(', ') }}</strong></div>
+      <div class="model-row"><span>Muestras</span><strong>{{ sup_meta.n_samples }}</strong></div>
+    </div>
+    <a href="{{ url_for('metricas.metricas') }}" class="btn btn-outline btn-sm">Ver métricas completas →</a>
+  </section>
+  {% endif %}
+
+  {% if clus_meta %}
+  <section class="section">
+    <h2 class="section-title">Modelo No Supervisado</h2>
+    <div class="model-summary">
+      <div class="model-row"><span>Tipo</span><strong>K-Means Clustering</strong></div>
+      <div class="model-row"><span>k óptimo</span><strong>{{ clus_meta.k_optimal }}</strong></div>
+      <div class="model-row"><span>Silhouette</span><strong>{{ clus_meta.silhouette_score }}</strong></div>
+      <div class="model-row"><span>Inercia</span><strong>{{ clus_meta.inertia }}</strong></div>
+      <div class="model-row"><span>Estadios</span><strong>{{ clus_meta.n_samples }}</strong></div>
+    </div>
+    <a href="{{ url_for('cluster.clusteres') }}" class="btn btn-outline btn-sm">Ver clústeres →</a>
+  </section>
+  {% endif %}
+</div>
+
+<!-- ── Acciones rápidas ── -->
+<section class="section">
+  <h2 class="section-title">Acciones</h2>
+  <div class="actions-grid">
+    <a href="{{ url_for('prediccion.prediccion_form') }}" class="action-card">
+      <span class="action-icon">🔮</span>
+      <span class="action-title">Predecir partido</span>
+      <span class="action-desc">Ingresa datos de un partido y obtén la predicción del resultado</span>
+    </a>
+    <a href="{{ url_for('eda.eda') }}" class="action-card">
+      <span class="action-icon">📊</span>
+      <span class="action-title">Análisis exploratorio</span>
+      <span class="action-desc">Distribuciones, evolución histórica y correlaciones</span>
+    </a>
+    <a href="{{ url_for('cluster.clusteres') }}" class="action-card">
+      <span class="action-icon">🗂️</span>
+      <span class="action-title">Clústeres</span>
+      <span class="action-desc">Grupos naturales de estadios y su comportamiento</span>
+    </a>
+    <a href="{{ url_for('metricas.metricas') }}" class="action-card">
+      <span class="action-icon">📈</span>
+      <span class="action-title">Métricas</span>
+      <span class="action-desc">Accuracy, F1-score, matrices de confusión</span>
+    </a>
+  </div>
+</section>
+
+<!-- ── Predicciones recientes ── -->
+{% if recent_preds %}
+<section class="section">
+  <h2 class="section-title">Predicciones Recientes</h2>
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr><th>Fecha</th><th>Partido</th><th>Estadio</th><th>Predicción</th><th>Confianza</th></tr>
+      </thead>
+      <tbody>
+        {% for p in recent_preds %}
+        <tr>
+          <td>{{ p.timestamp[:16] | replace('T',' ') }}</td>
+          <td>{{ p.home_team }} vs {{ p.away_team }}</td>
+          <td>{{ p.stadium }}</td>
+          <td><span class="badge badge-{{ p.prediction }}">{{ p.interpretation if p.interpretation else p.prediction }}</span></td>
+          <td>{{ (p.confidence | float * 100) | round(1) }}%</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <a href="{{ url_for('historial.historial') }}" class="btn btn-outline btn-sm">Ver historial completo →</a>
+</section>
+{% endif %}
+{% endblock %}
