@@ -143,6 +143,7 @@
 const featData = {{ supervised.feature_importances | tojson }};
 const featLabels = Object.keys(featData);
 const featValues = Object.values(featData).map(v => +(v * 100).toFixed(2));
+const PALETTE = (window.__WC_PALETTE && window.__WC_PALETTE.length >= 6) ? window.__WC_PALETTE : ['#3b82f6','#22c55e','#f59e0b','#ef4444','#8b5cf6','#14b8a6'];
 
 new Chart(document.getElementById('chartFeatImportance'), {
   type: 'bar',
@@ -151,9 +152,7 @@ new Chart(document.getElementById('chartFeatImportance'), {
     datasets: [{
       label: 'Importancia (%)',
       data: featValues,
-      backgroundColor: featValues.map((v, i) =>
-        i === 0 ? '#3b82f6' : i === 1 ? '#22c55e' : i === 2 ? '#f59e0b' : '#94a3b8'
-      ),
+      backgroundColor: featValues.map((v, i) => PALETTE[i % PALETTE.length] || '#94a3b8'),
     }]
   },
   options: {

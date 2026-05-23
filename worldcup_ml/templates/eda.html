@@ -75,13 +75,14 @@
 
 {% block scripts %}
 <script>
+const PALETTE = (window.__WC_PALETTE && window.__WC_PALETTE.length >= 6) ? window.__WC_PALETTE : ['#10b981','#f59e0b','#ef4444','#3b82f6','#8b5cf6','#14b8a6'];
 const COLORS = {
-  win:  '#22c55e',
-  draw: '#f59e0b',
-  loss: '#ef4444',
-  blue: '#3b82f6',
-  purple: '#8b5cf6',
-  teal: '#14b8a6',
+  win:  PALETTE[0] || '#22c55e',
+  draw: PALETTE[1] || '#f59e0b',
+  loss: PALETTE[2] || '#ef4444',
+  blue: PALETTE[3] || '#3b82f6',
+  purple: PALETTE[4] || '#8b5cf6',
+  teal: PALETTE[5] || '#14b8a6',
 };
 
 // ── Distribución de resultados ─────────────────────────────────────────────

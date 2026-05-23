@@ -96,7 +96,7 @@
 
 {% block scripts %}
 <script>
-const COLORS6 = ['#3b82f6','#22c55e','#f59e0b','#ef4444','#8b5cf6','#14b8a6'];
+const COLORS6 = (window.__WC_PALETTE && window.__WC_PALETTE.length >= 6) ? window.__WC_PALETTE : ['#3b82f6','#22c55e','#f59e0b','#ef4444','#8b5cf6','#14b8a6'];
 
 {% if k_analysis %}
 // ── Método del codo ────────────────────────────────────────────────────────
@@ -107,7 +107,7 @@ new Chart(document.getElementById('chartElbow'), {
     datasets: [{
       label: 'Inercia',
       data: {{ k_analysis.inertias | tojson }},
-      borderColor: '#3b82f6', backgroundColor: '#3b82f630',
+      borderColor: COLORS6[0], backgroundColor: COLORS6[0] + '30',
       fill: true, tension: 0.3, pointRadius: 5
     }]
   },
@@ -127,7 +127,7 @@ new Chart(document.getElementById('chartSilhouette'), {
       label: 'Índice de silueta',
       data: {{ k_analysis.silhouettes | tojson }},
       backgroundColor: {{ k_analysis.k_values | tojson }}.map(
-        (k,i) => k === {{ k_analysis.k_optimal }} ? '#22c55e' : '#3b82f660'
+        (k,i) => k === {{ k_analysis.k_optimal }} ? (COLORS6[1] || '#22c55e') : (COLORS6[0] + '60')
       ),
     }]
   },
@@ -150,8 +150,8 @@ const featureLabels = profileData[0]?.feature_stats
 const radarDatasets = profileData.map((p, i) => ({
   label: `Clúster ${p.cluster_id}`,
   data: p.feature_stats ? Object.values(p.feature_stats).map(s => s.mean) : [],
-  borderColor: COLORS6[i % 6],
-  backgroundColor: COLORS6[i % 6] + '30',
+  borderColor: COLORS6[i % COLORS6.length],
+  backgroundColor: COLORS6[i % COLORS6.length] + '30',
 }));
 
 if (featureLabels.length > 0) {

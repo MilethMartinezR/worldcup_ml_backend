@@ -4,8 +4,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>{% block title %}WorldCup ML{% endblock %} · UPTC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script>
+    // Global Chart.js defaults for consistent palette and accessible text
+    (function(){
+      var palette = ['#10b981','#f59e0b','#ef4444','#3b82f6','#8b5cf6','#14b8a6'];
+      window.__WC_PALETTE = palette;
+      if(window.Chart){
+        try{
+          Chart.defaults.font.family = "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial";
+          Chart.defaults.color = 'rgba(230,238,248,0.95)';
+          Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(2,6,23,0.9)';
+          Chart.defaults.plugins.tooltip.titleColor = '#fff';
+          Chart.defaults.plugins.tooltip.bodyColor = '#fff';
+          Chart.defaults.plugins.legend.labels.color = 'rgba(230,238,248,0.9)';
+          Chart.defaults.plugins.legend.labels.usePointStyle = true;
+        }catch(e){ console.warn('Chart defaults not applied', e); }
+      }
+    })();
+  </script>
 </head>
 <body>
   <!-- ── Navbar ── -->
@@ -15,13 +36,14 @@
       <span class="brand-text">WorldCup <strong>ML</strong></span>
       <span class="brand-sub">UPTC</span>
     </div>
-    <ul class="navbar-links">
-      <li><a href="{{ url_for('main.index') }}" class="{% if request.endpoint == 'main.index' %}active{% endif %}">Dashboard</a></li>
-      <li><a href="{{ url_for('prediccion.prediccion_form') }}" class="{% if request.blueprint == 'prediccion' %}active{% endif %}">Predicción</a></li>
-      <li><a href="{{ url_for('eda.eda') }}" class="{% if request.blueprint == 'eda' %}active{% endif %}">EDA</a></li>
-      <li><a href="{{ url_for('cluster.clusteres') }}" class="{% if request.blueprint == 'cluster' %}active{% endif %}">Clústeres</a></li>
-      <li><a href="{{ url_for('metricas.metricas') }}" class="{% if request.blueprint == 'metricas' %}active{% endif %}">Métricas</a></li>
-      <li><a href="{{ url_for('historial.historial') }}" class="{% if request.blueprint == 'historial' %}active{% endif %}">Historial</a></li>
+    <button class="navbar-toggle" aria-controls="nav-links" aria-expanded="false" aria-label="Mostrar navegación">☰</button>
+    <ul id="nav-links" class="navbar-links" role="menu">
+      <li role="none"><a role="menuitem" href="{{ url_for('main.index') }}" class="{% if request.endpoint == 'main.index' %}active{% endif %}">Dashboard</a></li>
+      <li role="none"><a role="menuitem" href="{{ url_for('prediccion.prediccion_form') }}" class="{% if request.blueprint == 'prediccion' %}active{% endif %}">Predicción</a></li>
+      <li role="none"><a role="menuitem" href="{{ url_for('eda.eda') }}" class="{% if request.blueprint == 'eda' %}active{% endif %}">EDA</a></li>
+      <li role="none"><a role="menuitem" href="{{ url_for('cluster.clusteres') }}" class="{% if request.blueprint == 'cluster' %}active{% endif %}">Clústeres</a></li>
+      <li role="none"><a role="menuitem" href="{{ url_for('metricas.metricas') }}" class="{% if request.blueprint == 'metricas' %}active{% endif %}">Métricas</a></li>
+      <li role="none"><a role="menuitem" href="{{ url_for('historial.historial') }}" class="{% if request.blueprint == 'historial' %}active{% endif %}">Historial</a></li>
     </ul>
   </nav>
 
@@ -37,5 +59,18 @@
   </footer>
 
   {% block scripts %}{% endblock %}
+
+  <script>
+    // Navbar toggle for small screens: accessible and minimal
+    (function(){
+      var btn = document.querySelector('.navbar-toggle');
+      var nav = document.getElementById('nav-links');
+      if(!btn || !nav) return;
+      btn.addEventListener('click', function(){
+        var shown = nav.classList.toggle('show');
+        btn.setAttribute('aria-expanded', shown ? 'true' : 'false');
+      });
+    })();
+  </script>
 </body>
 </html>
