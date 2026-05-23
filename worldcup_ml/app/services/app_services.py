@@ -105,7 +105,7 @@ class ServiceContainer:
 
 # ─── PrediccionService ────────────────────────────────────────────────────────
 class PrediccionService:
-        """Orquesta la predicción de resultados y su persistencia."""
+    """Orquesta la predicción de resultados y su persistencia."""
 
     def predict(self,
                 stadium: str,
