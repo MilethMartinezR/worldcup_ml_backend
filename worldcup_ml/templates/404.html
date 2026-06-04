@@ -1,10 +1,15 @@
 {% extends "base.html" %}
 {% block title %}404{% endblock %}
 {% block content %}
-<div class="empty-state" style="margin-top:4rem">
-  <span class="empty-icon">🔍</span>
-  <h2>Página no encontrada (404)</h2>
-  <p>La ruta que buscas no existe.</p>
-  <a href="/" class="btn btn-primary">Volver al dashboard →</a>
+<div class="card p-xl flex flex-col items-center justify-center text-center min-h-[420px] mt-lg">
+  <div class="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center mb-md">
+    <span class="material-symbols-outlined text-primary !text-[40px]">search_off</span>
+  </div>
+  <h2 class="font-headline-md text-headline-md mb-xs">Página no encontrada (404)</h2>
+  <p class="font-body-md text-body-md text-on-surface-variant mb-md">La ruta que buscas no existe.</p>
+  <a href="{{ url_for('main.index') }}"
+     class="inline-flex items-center gap-xs px-md py-base bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity">
+    <span class="material-symbols-outlined text-[18px]">arrow_back</span> Volver al dashboard
+  </a>
 </div>
 {% endblock %}

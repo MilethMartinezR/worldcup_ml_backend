@@ -2,90 +2,85 @@
 {% block title %}EDA{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <h1>Análisis Exploratorio de Datos</h1>
-  <p class="page-subtitle">Distribuciones, patrones y correlaciones del dataset WorldCupMatches</p>
+<div class="mb-lg">
+  <h1 class="font-headline-lg text-headline-lg text-on-surface">Análisis Exploratorio de Datos</h1>
+  <p class="font-body-md text-body-md text-on-surface-variant mt-xs">
+    Distribuciones, patrones y correlaciones del dataset WorldCupMatches.
+  </p>
 </div>
 
 {% if general and not general.get('error') %}
-<!-- ── Stats generales ── -->
-<section class="section">
-  <h2 class="section-title">Resumen General</h2>
-  <div class="stats-grid">
-    <div class="stat-card"><div class="stat-value">{{ general.total_matches }}</div><div class="stat-label">Partidos</div></div>
-    <div class="stat-card"><div class="stat-value">{{ general.total_stadiums }}</div><div class="stat-label">Estadios</div></div>
-    <div class="stat-card"><div class="stat-value">{{ general.total_cities }}</div><div class="stat-label">Ciudades</div></div>
-    <div class="stat-card"><div class="stat-value">{{ general.total_teams }}</div><div class="stat-label">Selecciones</div></div>
-    <div class="stat-card"><div class="stat-value">{{ general.year_range[0] }}–{{ general.year_range[1] }}</div><div class="stat-label">Ediciones</div></div>
-    <div class="stat-card"><div class="stat-value">{{ "{:,.0f}".format(general.avg_attendance) }}</div><div class="stat-label">Asistencia prom.</div></div>
-    <div class="stat-card"><div class="stat-value">{{ general.avg_goals_per_match }}</div><div class="stat-label">Goles/partido</div></div>
+<!-- KPIs -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-md mb-lg">
+  {% set kpis = [
+    ('sports_soccer', 'bg-secondary-container text-on-secondary-container', general.total_matches, 'Partidos'),
+    ('flag', 'bg-surface-container text-primary', general.avg_goals_per_match, 'Goles / partido'),
+    ('groups', 'bg-surface-container-highest text-on-surface-variant', general.total_teams, 'Selecciones'),
+    ('stadium', 'bg-tertiary-fixed text-on-tertiary-fixed-variant', general.total_stadiums, 'Estadios')
+  ] %}
+  {% for icon, chip, value, label in kpis %}
+  <div class="card p-md flex items-center gap-md">
+    <div class="w-12 h-12 rounded-full flex items-center justify-center {{ chip }}">
+      <span class="material-symbols-outlined">{{ icon }}</span>
+    </div>
+    <div>
+      <p class="font-label-md text-label-md text-on-surface-variant uppercase">{{ label }}</p>
+      <p class="font-headline-md text-headline-md">{{ value }}</p>
+    </div>
   </div>
-</section>
-
-<!-- ── Distribución de resultados ── -->
-<section class="section">
-  <h2 class="section-title">Distribución de Resultados</h2>
-  <div class="chart-container chart-small">
-    <canvas id="chartResultDist"></canvas>
-  </div>
-</section>
+  {% endfor %}
+</div>
 {% endif %}
 
-<!-- ── Goles por estadio ── -->
-<section class="section">
-  <h2 class="section-title">Promedio de Goles por Estadio (Top 15)</h2>
-  <div class="chart-container">
-    <canvas id="chartGoalsStadium"></canvas>
+<!-- Bento de gráficos -->
+<div class="bento-grid">
+  {% if general and general.result_distribution %}
+  <div class="card p-md col-span-12 lg:col-span-4">
+    <h3 class="font-title-lg text-title-lg mb-md">Distribución de Resultados</h3>
+    <div class="relative h-[300px]"><canvas id="chartResultDist"></canvas></div>
   </div>
-</section>
+  {% endif %}
 
-<!-- ── Tasa de victorias por ciudad ── -->
-<section class="section">
-  <h2 class="section-title">Tasa de Resultados por Ciudad</h2>
-  <div class="chart-container">
-    <canvas id="chartWinCity"></canvas>
+  <div class="card p-md col-span-12 {% if general and general.result_distribution %}lg:col-span-8{% endif %}">
+    <h3 class="font-title-lg text-title-lg">Promedio de Goles por Estadio</h3>
+    <p class="font-label-md text-label-md text-on-surface-variant mb-md normal-case tracking-normal">Top 15 estadios</p>
+    <div class="relative h-[360px]"><canvas id="chartGoalsStadium"></canvas></div>
   </div>
-</section>
 
-<!-- ── Evolución histórica ── -->
-<section class="section">
-  <h2 class="section-title">Evolución Histórica</h2>
-  <div class="two-col-grid">
-    <div class="chart-container"><canvas id="chartGoalsYear"></canvas></div>
-    <div class="chart-container"><canvas id="chartAttYear"></canvas></div>
+  <div class="card p-md col-span-12">
+    <h3 class="font-title-lg text-title-lg mb-md">Tasa de Resultados por Ciudad</h3>
+    <div class="relative h-[360px]"><canvas id="chartWinCity"></canvas></div>
   </div>
-</section>
 
-<!-- ── Top equipos ── -->
-<section class="section">
-  <h2 class="section-title">Top 10 Selecciones por Victorias</h2>
-  <div class="chart-container">
-    <canvas id="chartTopTeams"></canvas>
+  <div class="card p-md col-span-12 lg:col-span-6">
+    <h3 class="font-title-lg text-title-lg mb-md">Evolución de Goles</h3>
+    <div class="relative h-[300px]"><canvas id="chartGoalsYear"></canvas></div>
   </div>
-</section>
+  <div class="card p-md col-span-12 lg:col-span-6">
+    <h3 class="font-title-lg text-title-lg mb-md">Evolución de Asistencia</h3>
+    <div class="relative h-[300px]"><canvas id="chartAttYear"></canvas></div>
+  </div>
 
-<!-- ── Asistencia vs resultado ── -->
-<section class="section">
-  <h2 class="section-title">Asistencia Promedio por Resultado</h2>
-  <div class="chart-container chart-small">
-    <canvas id="chartAttResult"></canvas>
+  <div class="card p-md col-span-12 lg:col-span-7">
+    <h3 class="font-title-lg text-title-lg mb-md">Top 10 Selecciones por Victorias</h3>
+    <div class="relative h-[340px]"><canvas id="chartTopTeams"></canvas></div>
   </div>
-</section>
+  <div class="card p-md col-span-12 lg:col-span-5">
+    <h3 class="font-title-lg text-title-lg mb-md">Asistencia Promedio por Resultado</h3>
+    <div class="relative h-[340px]"><canvas id="chartAttResult"></canvas></div>
+  </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
 <script>
-const PALETTE = (window.__WC_PALETTE && window.__WC_PALETTE.length >= 6) ? window.__WC_PALETTE : ['#10b981','#f59e0b','#ef4444','#3b82f6','#8b5cf6','#14b8a6'];
+const PALETTE = (window.__WC_PALETTE && window.__WC_PALETTE.length >= 6) ? window.__WC_PALETTE : ['#006c49','#b87500','#ba1a1a','#0b1c30','#7c839b','#45464d'];
 const COLORS = {
-  win:  PALETTE[0] || '#22c55e',
-  draw: PALETTE[1] || '#f59e0b',
-  loss: PALETTE[2] || '#ef4444',
-  blue: PALETTE[3] || '#3b82f6',
-  purple: PALETTE[4] || '#8b5cf6',
-  teal: PALETTE[5] || '#14b8a6',
+  win:  PALETTE[0], draw: PALETTE[1], loss: PALETTE[2],
+  slate: PALETTE[3], muted: PALETTE[4], gray: PALETTE[5],
 };
 
-// ── Distribución de resultados ─────────────────────────────────────────────
+// ── Distribución de resultados ──
 {% if general and general.result_distribution %}
 new Chart(document.getElementById('chartResultDist'), {
   type: 'doughnut',
@@ -98,140 +93,87 @@ new Chart(document.getElementById('chartResultDist'), {
         {{ general.result_distribution.get('loss', 0) }},
       ],
       backgroundColor: [COLORS.win, COLORS.draw, COLORS.loss],
-      borderWidth: 2,
+      borderWidth: 2, borderColor: '#ffffff',
     }]
   },
-  options: {
-    responsive: true,
-    plugins: { legend: { position: 'bottom' }, title: { display: true, text: 'Distribución de resultados (1930–2014)' } }
-  }
+  options: { responsive: true, maintainAspectRatio: false, cutout: '62%',
+    plugins: { legend: { position: 'bottom' } } }
 });
 {% endif %}
 
-// ── Goles por estadio ──────────────────────────────────────────────────────
-fetch('/eda/goals-by-stadium?top=15')
-  .then(r => r.json())
-  .then(data => {
-    new Chart(document.getElementById('chartGoalsStadium'), {
-      type: 'bar',
-      data: {
-        labels: data.map(d => d.Stadium),
-        datasets: [
-          { label: 'Goles local', data: data.map(d => d.avg_home), backgroundColor: COLORS.win },
-          { label: 'Goles visitante', data: data.map(d => d.avg_away), backgroundColor: COLORS.loss },
-        ]
-      },
-      options: {
-        responsive: true, indexAxis: 'y',
-        plugins: { title: { display: true, text: 'Promedio de goles por estadio' }, legend: { position: 'bottom' } },
-        scales: { x: { stacked: false, beginAtZero: true } }
-      }
-    });
+// ── Goles por estadio ──
+fetch('/eda/goals-by-stadium?top=15').then(r => r.json()).then(data => {
+  new Chart(document.getElementById('chartGoalsStadium'), {
+    type: 'bar',
+    data: { labels: data.map(d => d.Stadium),
+      datasets: [
+        { label: 'Goles local', data: data.map(d => d.avg_home), backgroundColor: COLORS.win },
+        { label: 'Goles visitante', data: data.map(d => d.avg_away), backgroundColor: COLORS.loss },
+      ] },
+    options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+      plugins: { legend: { position: 'bottom' } }, scales: { x: { beginAtZero: true } } }
   });
+});
 
-// ── Tasa de victorias por ciudad ───────────────────────────────────────────
-fetch('/eda/win-rate-by-city')
-  .then(r => r.json())
-  .then(data => {
-    const top = data.slice(0, 12);
-    new Chart(document.getElementById('chartWinCity'), {
-      type: 'bar',
-      data: {
-        labels: top.map(d => d.City),
-        datasets: [
-          { label: 'Victoria local', data: top.map(d => +(d.home_win_rate * 100).toFixed(1)), backgroundColor: COLORS.win },
-          { label: 'Empate',          data: top.map(d => +(d.draw_rate * 100).toFixed(1)),      backgroundColor: COLORS.draw },
-          { label: 'Victoria visitante', data: top.map(d => +(d.away_win_rate * 100).toFixed(1)), backgroundColor: COLORS.loss },
-        ]
-      },
-      options: {
-        responsive: true,
-        plugins: { title: { display: true, text: 'Tasa de resultados por ciudad (%)' }, legend: { position: 'bottom' } },
-        scales: { x: { stacked: true }, y: { stacked: true, max: 100 } }
-      }
-    });
+// ── Tasa de resultados por ciudad ──
+fetch('/eda/win-rate-by-city').then(r => r.json()).then(data => {
+  const top = data.slice(0, 12);
+  new Chart(document.getElementById('chartWinCity'), {
+    type: 'bar',
+    data: { labels: top.map(d => d.City),
+      datasets: [
+        { label: 'Victoria local', data: top.map(d => +(d.home_win_rate * 100).toFixed(1)), backgroundColor: COLORS.win },
+        { label: 'Empate', data: top.map(d => +(d.draw_rate * 100).toFixed(1)), backgroundColor: COLORS.draw },
+        { label: 'Victoria visitante', data: top.map(d => +(d.away_win_rate * 100).toFixed(1)), backgroundColor: COLORS.loss },
+      ] },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom' } }, scales: { x: { stacked: true }, y: { stacked: true, max: 100 } } }
   });
+});
 
-// ── Evolución histórica ────────────────────────────────────────────────────
-fetch('/eda/historical-evolution')
-  .then(r => r.json())
-  .then(data => {
-    new Chart(document.getElementById('chartGoalsYear'), {
-      type: 'line',
-      data: {
-        labels: data.map(d => d.Year),
-        datasets: [{
-          label: 'Goles promedio/partido',
-          data: data.map(d => d.avg_goals),
-          borderColor: COLORS.blue, backgroundColor: COLORS.blue + '30',
-          fill: true, tension: 0.3
-        }]
-      },
-      options: {
-        responsive: true,
-        plugins: { title: { display: true, text: 'Goles promedio por edición' } }
-      }
-    });
-    new Chart(document.getElementById('chartAttYear'), {
-      type: 'line',
-      data: {
-        labels: data.map(d => d.Year),
-        datasets: [{
-          label: 'Asistencia promedio',
-          data: data.map(d => d.avg_attendance),
-          borderColor: COLORS.purple, backgroundColor: COLORS.purple + '30',
-          fill: true, tension: 0.3
-        }]
-      },
-      options: {
-        responsive: true,
-        plugins: { title: { display: true, text: 'Asistencia promedio por edición' } }
-      }
-    });
+// ── Evolución histórica ──
+fetch('/eda/historical-evolution').then(r => r.json()).then(data => {
+  new Chart(document.getElementById('chartGoalsYear'), {
+    type: 'line',
+    data: { labels: data.map(d => d.Year),
+      datasets: [{ label: 'Goles promedio/partido', data: data.map(d => d.avg_goals),
+        borderColor: COLORS.win, backgroundColor: COLORS.win + '22', fill: true, tension: 0.3 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
   });
+  new Chart(document.getElementById('chartAttYear'), {
+    type: 'line',
+    data: { labels: data.map(d => d.Year),
+      datasets: [{ label: 'Asistencia promedio', data: data.map(d => d.avg_attendance),
+        borderColor: COLORS.slate, backgroundColor: COLORS.slate + '22', fill: true, tension: 0.3 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+  });
+});
 
-// ── Top equipos ────────────────────────────────────────────────────────────
-fetch('/eda/top-teams?top=10')
-  .then(r => r.json())
-  .then(data => {
-    new Chart(document.getElementById('chartTopTeams'), {
-      type: 'bar',
-      data: {
-        labels: data.map(d => d.team),
-        datasets: [
-          { label: 'Victorias como local', data: data.map(d => d.wins_as_home), backgroundColor: COLORS.win },
-          { label: 'Victorias como visitante', data: data.map(d => d.wins_as_away), backgroundColor: COLORS.teal },
-        ]
-      },
-      options: {
-        responsive: true,
-        plugins: { title: { display: true, text: 'Top 10 selecciones por victorias totales' }, legend: { position: 'bottom' } },
-        scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } }
-      }
-    });
+// ── Top equipos ──
+fetch('/eda/top-teams?top=10').then(r => r.json()).then(data => {
+  new Chart(document.getElementById('chartTopTeams'), {
+    type: 'bar',
+    data: { labels: data.map(d => d.team),
+      datasets: [
+        { label: 'Victorias como local', data: data.map(d => d.wins_as_home), backgroundColor: COLORS.win },
+        { label: 'Victorias como visitante', data: data.map(d => d.wins_as_away), backgroundColor: COLORS.slate },
+      ] },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom' } }, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
   });
+});
 
-// ── Asistencia vs resultado ────────────────────────────────────────────────
-fetch('/eda/attendance-vs-result')
-  .then(r => r.json())
-  .then(data => {
-    const colorMap = { win: COLORS.win, draw: COLORS.draw, loss: COLORS.loss };
-    new Chart(document.getElementById('chartAttResult'), {
-      type: 'bar',
-      data: {
-        labels: data.map(d => d.result === 'win' ? 'Victoria local' : d.result === 'draw' ? 'Empate' : 'Victoria visitante'),
-        datasets: [{
-          label: 'Asistencia promedio',
-          data: data.map(d => d.mean),
-          backgroundColor: data.map(d => colorMap[d.result] || COLORS.blue),
-        }]
-      },
-      options: {
-        responsive: true,
-        plugins: { title: { display: true, text: 'Asistencia promedio según resultado' }, legend: { display: false } },
-        scales: { y: { beginAtZero: true } }
-      }
-    });
+// ── Asistencia vs resultado ──
+fetch('/eda/attendance-vs-result').then(r => r.json()).then(data => {
+  const colorMap = { win: COLORS.win, draw: COLORS.draw, loss: COLORS.loss };
+  new Chart(document.getElementById('chartAttResult'), {
+    type: 'bar',
+    data: { labels: data.map(d => d.result === 'win' ? 'Victoria local' : d.result === 'draw' ? 'Empate' : 'Victoria visitante'),
+      datasets: [{ label: 'Asistencia promedio', data: data.map(d => d.mean),
+        backgroundColor: data.map(d => colorMap[d.result] || COLORS.slate) }] },
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
   });
+});
 </script>
 {% endblock %}

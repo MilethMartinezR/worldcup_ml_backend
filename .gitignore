@@ -1,0 +1,134 @@
+# ============================================================================
+#  WorldCup ML · UPTC — .gitignore
+# ============================================================================
+
+# ── Python: bytecode / cache ────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+*.pyo
+*.pyd
+
+# ── Entornos virtuales ──────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.virtualenv/
+pip-wheel-metadata/
+pip-selfcheck.json
+
+# ── Variables de entorno / secretos ─────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.env
+secrets.*
+*.secret
+
+# ── Empaquetado / build / distribución ──────────────────────────────────────
+build/
+dist/
+downloads/
+develop-eggs/
+eggs/
+.eggs/
+sdist/
+wheels/
+*.egg
+*.egg-info/
+.installed.cfg
+MANIFEST
+share/python-wheels/
+
+# ── Testing / cobertura / linters / type-checkers ───────────────────────────
+.pytest_cache/
+.cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+htmlcov/
+nosetests.xml
+.hypothesis/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+.ruff_cache/
+
+# ── Jupyter / IPython ───────────────────────────────────────────────────────
+.ipynb_checkpoints/
+profile_default/
+ipython_config.py
+*.ipynb~
+
+# ── Flask / web runtime ─────────────────────────────────────────────────────
+instance/
+.webassets-cache/
+flask_session/
+*.pid
+*.sock
+
+# ── Logs y temporales ───────────────────────────────────────────────────────
+*.log
+logs/
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+nohup.out
+
+# ── IDE / editores ──────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.iml
+*.sublime-project
+*.sublime-workspace
+.spyderproject
+.spyproject
+.ropeproject
+
+# ── Sistemas operativos ─────────────────────────────────────────────────────
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+# macOS
+.DS_Store
+.DS_Store?
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+# Linux
+.directory
+.fuse_hidden*
+.nfs*
+
+# ============================================================================
+#  Artefactos de ML y datos (OPCIONAL)
+#  Este repositorio versiona intencionalmente los modelos (models/*.pkl) y los
+#  datasets base (data/WorldCupMatches*.csv) para que la app corra sin reentrenar.
+#  Si en el futuro NO quieres versionarlos, descomenta las líneas siguientes.
+# ============================================================================
+# models/*.pkl
+# models/*.joblib
+# data/*.csv
+
+# ── Estado en tiempo de ejecución (historial de predicciones generado por la app)
+# Descomenta si prefieres NO versionar el historial mutable:
+# worldcup_ml/data/predicciones_historial.csv

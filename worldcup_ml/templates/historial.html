@@ -2,65 +2,95 @@
 {% block title %}Historial{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem">
-    <div>
-      <h1>Historial de Predicciones</h1>
-      <p class="page-subtitle">{{ predictions | length }} predicción(es) registradas</p>
-    </div>
-    {% if predictions %}
-    <form method="POST" action="{{ url_for('historial.historial_clear') }}"
-          onsubmit="return confirm('¿Borrar todo el historial?')">
-      <button type="submit" class="btn btn-danger btn-sm">🗑 Borrar historial</button>
-    </form>
-    {% endif %}
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-md mb-lg">
+  <div>
+    <h1 class="font-headline-lg text-headline-lg text-on-surface">Historial de Predicciones</h1>
+    <p class="font-body-md text-body-md text-on-surface-variant mt-xs">
+      Registro de todas las inferencias del modelo para partidos de la Copa Mundial.
+    </p>
   </div>
+  {% if predictions %}
+  <form method="POST" action="{{ url_for('historial.historial_clear') }}"
+        onsubmit="return confirm('¿Borrar todo el historial?')">
+    <button type="submit"
+            class="flex items-center gap-xs px-md py-base border border-error/40 bg-error-container text-on-error-container rounded-lg font-label-md text-label-md hover:bg-error hover:text-on-error transition-colors">
+      <span class="material-symbols-outlined text-[18px]">delete</span> Borrar historial
+    </button>
+  </form>
+  {% endif %}
 </div>
 
 {% if predictions %}
-<section class="section">
-  <div class="table-wrapper">
-    <table class="data-table">
+<!-- KPIs -->
+{% set ns = namespace(total=0) %}
+{% for p in predictions %}{% set ns.total = ns.total + (p.confidence | float) %}{% endfor %}
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-md mb-lg">
+  <div class="card p-md">
+    <p class="font-label-md text-label-md text-on-surface-variant uppercase mb-base">Total predicciones</p>
+    <span class="font-headline-lg text-headline-lg">{{ predictions | length }}</span>
+  </div>
+  <div class="card p-md">
+    <p class="font-label-md text-label-md text-on-surface-variant uppercase mb-base">Confianza promedio</p>
+    <span class="font-headline-lg text-headline-lg">{{ (ns.total / (predictions | length) * 100) | round(1) }}%</span>
+  </div>
+</div>
+
+<!-- Tabla -->
+<div class="card overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse">
       <thead>
-        <tr>
-          <th>Fecha</th>
-          <th>Partido</th>
-          <th>Estadio / Ciudad</th>
-          <th>Asist.</th>
-          <th>Año</th>
-          <th>Predicción</th>
-          <th>Confianza</th>
-          <th>P(win)</th>
-          <th>P(draw)</th>
-          <th>P(loss)</th>
+        <tr class="bg-surface-container-low">
+          {% for h in ['Fecha','Partido','Estadio / Ciudad','Asist.','Año','Predicción','Confianza','Probabilidades (H/D/A)'] %}
+          <th class="px-md py-base font-label-md text-label-md text-on-surface-variant uppercase tracking-wider whitespace-nowrap">{{ h }}</th>
+          {% endfor %}
         </tr>
       </thead>
-      <tbody>
+      <tbody class="divide-y divide-outline-variant">
+        {% set badgemap = {'win':'bg-secondary-container text-on-secondary-container','draw':'bg-tertiary-fixed text-on-tertiary-fixed-variant','loss':'bg-error-container text-on-error-container'} %}
+        {% set dotmap = {'win':'bg-secondary','draw':'bg-tertiary','loss':'bg-error'} %}
         {% for p in predictions %}
-        <tr>
-          <td>{{ p.timestamp[:16] | replace('T',' ') if p.timestamp else '—' }}</td>
-          <td>{{ p.home_team }} <span class="vs">vs</span> {{ p.away_team }}</td>
-          <td>{{ p.stadium }}<br><small>{{ p.city }}</small></td>
-          <td>{{ "{:,.0f}".format(p.attendance | float) if p.attendance else '—' }}</td>
-          <td>{{ p.year }}</td>
-          <td><span class="badge badge-{{ p.prediction }}">{{ p.interpretation if p.interpretation else p.prediction }}</span></td>
-          <td>{{ (p.confidence | float * 100) | round(1) }}%</td>
-          <td>{{ (p.prob_win | float * 100) | round(1) }}%</td>
-          <td>{{ (p.prob_draw | float * 100) | round(1) }}%</td>
-          <td>{{ (p.prob_loss | float * 100) | round(1) }}%</td>
+        <tr class="hover:bg-surface-container-low transition-colors">
+          <td class="px-md py-md font-code-md text-code-md text-on-surface-variant whitespace-nowrap">{{ p.timestamp[:16] | replace('T',' ') if p.timestamp else '—' }}</td>
+          <td class="px-md py-md font-body-md text-body-md whitespace-nowrap">{{ p.home_team }} <span class="text-on-surface-variant">vs</span> {{ p.away_team }}</td>
+          <td class="px-md py-md font-body-md text-body-md">{{ p.stadium }}<br><span class="text-label-md text-on-surface-variant">{{ p.city }}</span></td>
+          <td class="px-md py-md font-body-md text-body-md whitespace-nowrap">{{ "{:,.0f}".format(p.attendance | float) if p.attendance else '—' }}</td>
+          <td class="px-md py-md font-body-md text-body-md">{{ p.year }}</td>
+          <td class="px-md py-md">
+            <span class="px-sm py-xs rounded-full text-label-md font-label-md inline-flex items-center gap-xs {{ badgemap.get(p.prediction,'bg-surface-container text-on-surface-variant') }}">
+              <span class="w-1.5 h-1.5 rounded-full {{ dotmap.get(p.prediction,'bg-outline') }}"></span>
+              {{ p.interpretation if p.interpretation else p.prediction }}
+            </span>
+          </td>
+          <td class="px-md py-md font-body-md text-body-md">{{ (p.confidence | float * 100) | round(1) }}%</td>
+          <td class="px-md py-md">
+            <div class="flex gap-xs items-center min-w-[180px]">
+              <div class="flex-1 h-2 bg-surface-container-high rounded-full overflow-hidden flex">
+                <div class="bg-secondary h-full" style="width: {{ (p.prob_win | float * 100) | round(1) }}%"></div>
+                <div class="bg-tertiary h-full" style="width: {{ (p.prob_draw | float * 100) | round(1) }}%"></div>
+                <div class="bg-error h-full" style="width: {{ (p.prob_loss | float * 100) | round(1) }}%"></div>
+              </div>
+              <span class="font-code-md text-code-md text-on-surface-variant whitespace-nowrap">
+                {{ (p.prob_win | float * 100) | round(0) | int }} / {{ (p.prob_draw | float * 100) | round(0) | int }} / {{ (p.prob_loss | float * 100) | round(0) | int }}
+              </span>
+            </div>
+          </td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
-</section>
+</div>
 {% else %}
-<section class="section">
-  <div class="empty-state">
-    <span class="empty-icon">📋</span>
-    <p>Aún no hay predicciones registradas.</p>
-    <a href="{{ url_for('prediccion.prediccion_form') }}" class="btn btn-primary">Hacer primera predicción →</a>
+<div class="card p-xl flex flex-col items-center justify-center text-center">
+  <div class="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center mb-md">
+    <span class="material-symbols-outlined text-primary !text-[40px]">history</span>
   </div>
-</section>
+  <p class="font-title-lg text-title-lg mb-xs">Aún no hay predicciones registradas</p>
+  <a href="{{ url_for('prediccion.prediccion_form') }}"
+     class="mt-base inline-flex items-center gap-xs px-md py-base bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity">
+    <span class="material-symbols-outlined text-[18px]">add</span> Hacer primera predicción
+  </a>
+</div>
 {% endif %}
 {% endblock %}

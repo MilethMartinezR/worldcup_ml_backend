@@ -2,130 +2,198 @@
 {% block title %}Predicción{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <h1>Predicción de Partido</h1>
-  <p class="page-subtitle">Ingresa los datos del encuentro para obtener la predicción del resultado</p>
+<div class="mb-lg">
+  <h1 class="font-headline-lg text-headline-lg text-on-surface">Motor de Predicción de Partidos</h1>
+  <p class="font-body-lg text-body-lg text-on-surface-variant mt-xs">
+    Ingresa los parámetros del encuentro para generar la distribución de probabilidades del resultado.
+  </p>
 </div>
 
-<div class="two-col-grid">
-  <!-- ── Formulario ── -->
-  <section class="section">
-    <h2 class="section-title">Datos del Partido</h2>
+{% if errors %}
+<div class="card p-md mb-lg border-l-4 border-l-error">
+  <div class="flex items-center gap-sm mb-xs text-error font-semibold">
+    <span class="material-symbols-outlined">error</span>
+    <span>Errores de validación</span>
+  </div>
+  <ul class="list-disc ml-lg font-body-md text-body-md text-on-surface-variant">
+    {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
 
-    {% if errors %}
-    <div class="alert alert-error">
-      <strong>Errores de validación:</strong>
-      <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
-    </div>
-    {% endif %}
-
-    <form method="POST" action="{{ url_for('prediccion.prediccion_submit') }}" class="pred-form">
-      <div class="form-group">
-        <label for="stadium">Estadio</label>
-        <input type="text" id="stadium" name="stadium" list="stadiums-list"
-               value="{{ form_data.stadium if form_data else '' }}"
-               placeholder="Ej: Maracana" required />
-        <datalist id="stadiums-list">
-          {% for s in autocomplete.stadiums %}<option value="{{ s }}">{% endfor %}
-        </datalist>
-      </div>
-
-      <div class="form-group">
-        <label for="city">Ciudad</label>
-        <input type="text" id="city" name="city" list="cities-list"
-               value="{{ form_data.city if form_data else '' }}"
-               placeholder="Ej: Rio De Janeiro" required />
-        <datalist id="cities-list">
-          {% for c in autocomplete.cities %}<option value="{{ c }}">{% endfor %}
-        </datalist>
-      </div>
-
-      <div class="form-group">
-        <label for="home_team">Equipo Local (Home)</label>
-        <input type="text" id="home_team" name="home_team" list="teams-list"
-               value="{{ form_data.home_team if form_data else '' }}"
-               placeholder="Ej: Brazil" required />
-        <datalist id="teams-list">
-          {% for t in autocomplete.teams %}<option value="{{ t }}">{% endfor %}
-        </datalist>
-        <small class="form-hint">En el dataset, "local" es el equipo listado primero, no necesariamente el anfitrión del torneo.</small>
-      </div>
-
-      <div class="form-group">
-        <label for="away_team">Equipo Visitante (Away)</label>
-        <input type="text" id="away_team" name="away_team" list="teams-list"
-               value="{{ form_data.away_team if form_data else '' }}"
-               placeholder="Ej: Germany" required />
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label for="attendance">Asistencia estimada</label>
-          <input type="number" id="attendance" name="attendance" min="1" max="200000"
-                 value="{{ form_data.attendance if form_data else '70000' }}" required />
-        </div>
-        <div class="form-group">
-          <label for="year">Año</label>
-          <input type="number" id="year" name="year" min="1930" max="2100"
-                 value="{{ form_data.year if form_data else '2026' }}" required />
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+  <!-- Formulario -->
+  <section class="lg:col-span-5">
+    <form method="POST" action="{{ url_for('prediccion.prediccion_submit') }}" class="flex flex-col gap-md">
+      <!-- Venue & Context -->
+      <div class="card p-md">
+        <h3 class="font-title-lg text-title-lg mb-md flex items-center gap-sm">
+          <span class="material-symbols-outlined">stadium</span> Estadio y Contexto
+        </h3>
+        <div class="space-y-md">
+          <div>
+            <label for="stadium" class="font-label-md text-label-md text-on-surface-variant block mb-xs uppercase">Estadio</label>
+            <input type="text" id="stadium" name="stadium" list="stadiums-list" required
+                   value="{{ form_data.stadium if form_data else '' }}" placeholder="Ej: Maracana"
+                   class="w-full bg-white border border-outline-variant rounded-lg px-sm py-base text-body-md focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all"/>
+            <datalist id="stadiums-list">
+              {% for s in autocomplete.stadiums %}<option value="{{ s }}">{% endfor %}
+            </datalist>
+          </div>
+          <div>
+            <label for="city" class="font-label-md text-label-md text-on-surface-variant block mb-xs uppercase">Ciudad</label>
+            <input type="text" id="city" name="city" list="cities-list" required
+                   value="{{ form_data.city if form_data else '' }}" placeholder="Ej: Rio De Janeiro"
+                   class="w-full bg-white border border-outline-variant rounded-lg px-sm py-base text-body-md focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all"/>
+            <datalist id="cities-list">
+              {% for c in autocomplete.cities %}<option value="{{ c }}">{% endfor %}
+            </datalist>
+          </div>
+          <div class="grid grid-cols-2 gap-sm">
+            <div>
+              <label for="attendance" class="font-label-md text-label-md text-on-surface-variant block mb-xs uppercase">Asistencia</label>
+              <input type="number" id="attendance" name="attendance" min="1" max="200000" required
+                     value="{{ form_data.attendance if form_data else '70000' }}"
+                     class="w-full bg-white border border-outline-variant rounded-lg px-sm py-base text-body-md focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all"/>
+            </div>
+            <div>
+              <label for="year" class="font-label-md text-label-md text-on-surface-variant block mb-xs uppercase">Año</label>
+              <input type="number" id="year" name="year" min="1930" max="2100" required
+                     value="{{ form_data.year if form_data else '2026' }}"
+                     class="w-full bg-white border border-outline-variant rounded-lg px-sm py-base text-body-md focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all"/>
+            </div>
+          </div>
         </div>
       </div>
 
-      <button type="submit" class="btn btn-primary btn-full">
-        🔮 Predecir resultado
+      <!-- Team Selection -->
+      <div class="card p-md">
+        <h3 class="font-title-lg text-title-lg mb-md flex items-center gap-sm">
+          <span class="material-symbols-outlined">groups</span> Selección de Equipos
+        </h3>
+        <div class="space-y-md">
+          <div>
+            <label for="home_team" class="font-label-md text-label-md text-on-surface-variant block mb-xs uppercase">Equipo Local (Home)</label>
+            <input type="text" id="home_team" name="home_team" list="teams-list" required
+                   value="{{ form_data.home_team if form_data else '' }}" placeholder="Ej: Brazil"
+                   class="w-full bg-white border border-outline-variant rounded-lg px-sm py-base text-body-md focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all"/>
+            <datalist id="teams-list">
+              {% for t in autocomplete.teams %}<option value="{{ t }}">{% endfor %}
+            </datalist>
+            <p class="font-label-md text-label-md text-on-surface-variant mt-xs normal-case tracking-normal">
+              En el dataset, "local" es el equipo listado primero, no necesariamente el anfitrión.
+            </p>
+          </div>
+          <div class="flex justify-center -my-base">
+            <div class="bg-surface-container rounded-full p-xs border border-outline-variant z-10">
+              <span class="material-symbols-outlined text-primary">swap_vert</span>
+            </div>
+          </div>
+          <div>
+            <label for="away_team" class="font-label-md text-label-md text-on-surface-variant block mb-xs uppercase">Equipo Visitante (Away)</label>
+            <input type="text" id="away_team" name="away_team" list="teams-list" required
+                   value="{{ form_data.away_team if form_data else '' }}" placeholder="Ej: Germany"
+                   class="w-full bg-white border border-outline-variant rounded-lg px-sm py-base text-body-md focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all"/>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit"
+              class="w-full py-md bg-primary text-on-primary font-title-lg text-title-lg rounded-xl flex items-center justify-center gap-sm hover:opacity-90 active:scale-[0.98] transition-all shadow-md">
+        <span class="material-symbols-outlined">bolt</span> Ejecutar predicción
       </button>
     </form>
   </section>
 
-  <!-- ── Resultado ── -->
-  <section class="section">
-    <h2 class="section-title">Resultado</h2>
+  <!-- Resultado -->
+  <section class="lg:col-span-7">
     {% if result %}
-    <div class="result-card result-{{ result.prediction }}">
-      <div class="result-main">
-        <span class="result-badge">{{ result.interpretation }}</span>
-        <div class="result-confidence">Confianza: <strong>{{ (result.confidence * 100) | round(1) }}%</strong></div>
-      </div>
-
-      <h3>Probabilidades</h3>
-      <div class="prob-bars">
-        {% for label, val in [('Victoria local (win)', result.probabilities.get('win', 0)),
-                               ('Empate (draw)',        result.probabilities.get('draw', 0)),
-                               ('Victoria visitante (loss)', result.probabilities.get('loss', 0))] %}
-        <div class="prob-row">
-          <span class="prob-label">{{ label }}</span>
-          <div class="prob-bar-track">
-            <div class="prob-bar-fill" style="width: {{ (val * 100) | round(1) }}%"></div>
-          </div>
-          <span class="prob-pct">{{ (val * 100) | round(1) }}%</span>
+    {% set resmap = {'win':'secondary','draw':'tertiary','loss':'error'} %}
+    <div class="card overflow-hidden">
+      <!-- Banner del resultado -->
+      <div class="bg-primary p-lg text-on-primary relative overflow-hidden">
+        <div class="absolute top-0 right-0 opacity-10 -mr-12 -mt-12">
+          <span class="material-symbols-outlined !text-[180px]" style="font-variation-settings: 'FILL' 1;">trophy</span>
         </div>
-        {% endfor %}
+        <div class="relative z-10">
+          <div class="flex items-center gap-sm mb-base flex-wrap">
+            <span class="bg-secondary text-on-secondary px-sm py-xs rounded-full font-label-md text-label-md uppercase">Resultado predicho</span>
+            <span class="text-on-primary/60 font-label-md text-label-md uppercase tracking-widest">Modelo: Random Forest</span>
+          </div>
+          <h4 class="font-headline-lg text-headline-lg">{{ result.interpretation }}</h4>
+          <p class="font-body-lg text-body-lg text-on-primary/80">Confianza: {{ (result.confidence * 100) | round(1) }}%</p>
+        </div>
       </div>
 
-      {% if result.cluster and result.cluster.cluster_id is not none %}
-      <div class="cluster-info">
-        <h3>Clúster del Estadio</h3>
-        <div class="cluster-badge">Clúster {{ result.cluster.cluster_id }}: {{ result.cluster.cluster_label }}</div>
-      </div>
-      {% endif %}
+      <div class="p-lg space-y-lg">
+        <!-- Distribución de probabilidades -->
+        <div>
+          <div class="flex justify-between items-end mb-md">
+            <span class="font-title-lg text-title-lg">Distribución de Probabilidades</span>
+          </div>
+          <div class="space-y-sm">
+            {% set probs = [
+              ('Victoria local (win)', result.probabilities.get('win', 0), 'bg-secondary'),
+              ('Empate (draw)', result.probabilities.get('draw', 0), 'bg-tertiary'),
+              ('Victoria visitante (loss)', result.probabilities.get('loss', 0), 'bg-error')
+            ] %}
+            {% for label, val, barcolor in probs %}
+            <div>
+              <div class="flex justify-between mb-xs">
+                <span class="font-label-md text-label-md text-on-surface-variant uppercase">{{ label }}</span>
+                <span class="font-label-md text-label-md text-on-surface">{{ (val * 100) | round(1) }}%</span>
+              </div>
+              <div class="h-4 w-full bg-surface-container rounded-full overflow-hidden">
+                <div class="h-full {{ barcolor }} rounded-full transition-all duration-700" style="width: {{ (val * 100) | round(1) }}%"></div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
 
-      <div class="result-input-summary">
-        <h3>Datos ingresados</h3>
-        <div class="input-summary-grid">
-          <div><span>Estadio</span><strong>{{ result.input.stadium }}</strong></div>
-          <div><span>Ciudad</span><strong>{{ result.input.city }}</strong></div>
-          <div><span>Local</span><strong>{{ result.input.home_team }}</strong></div>
-          <div><span>Visitante</span><strong>{{ result.input.away_team }}</strong></div>
-          <div><span>Asistencia</span><strong>{{ "{:,.0f}".format(result.input.attendance) }}</strong></div>
-          <div><span>Año</span><strong>{{ result.input.year }}</strong></div>
+        <!-- Clúster del estadio -->
+        {% if result.cluster and result.cluster.cluster_id is not none %}
+        <div class="p-md rounded-lg bg-surface-container-low border border-outline-variant">
+          <div class="flex items-center gap-sm text-on-surface-variant mb-xs">
+            <span class="material-symbols-outlined text-[18px]">group_work</span>
+            <span class="font-label-md text-label-md uppercase">Clúster del estadio</span>
+          </div>
+          <div class="font-title-lg text-title-lg text-primary">Clúster {{ result.cluster.cluster_id }}: {{ result.cluster.cluster_label }}</div>
+        </div>
+        {% endif %}
+
+        <!-- Datos ingresados -->
+        <div>
+          <h3 class="font-title-lg text-title-lg mb-md">Datos ingresados</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-sm">
+            {% set inputs = [
+              ('Estadio', result.input.stadium),
+              ('Ciudad', result.input.city),
+              ('Local', result.input.home_team),
+              ('Visitante', result.input.away_team),
+              ('Asistencia', "{:,.0f}".format(result.input.attendance)),
+              ('Año', result.input.year)
+            ] %}
+            {% for label, value in inputs %}
+            <div class="p-sm rounded-lg bg-surface-container-low border border-outline-variant">
+              <span class="font-label-md text-label-md text-on-surface-variant uppercase block">{{ label }}</span>
+              <strong class="font-body-md text-body-md text-on-surface">{{ value }}</strong>
+            </div>
+            {% endfor %}
+          </div>
         </div>
       </div>
     </div>
     {% else %}
-    <div class="empty-state">
-      <span class="empty-icon">⚽</span>
-      <p>Completa el formulario y haz clic en <strong>Predecir resultado</strong> para ver la predicción aquí.</p>
-      <p class="empty-hint">El modelo utilizará el estadio, la ciudad, los equipos y la asistencia para estimar el resultado.</p>
+    <div class="card p-xl flex flex-col items-center justify-center text-center h-full min-h-[400px]">
+      <div class="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center mb-md">
+        <span class="material-symbols-outlined text-primary !text-[40px]">sports_soccer</span>
+      </div>
+      <p class="font-title-lg text-title-lg text-on-surface mb-xs">Sin predicción todavía</p>
+      <p class="font-body-md text-body-md text-on-surface-variant max-w-sm">
+        Completa el formulario y haz clic en <strong>Ejecutar predicción</strong>. El modelo usará el estadio,
+        la ciudad, los equipos, la asistencia y el año para estimar el resultado.
+      </p>
     </div>
     {% endif %}
   </section>
