@@ -1,75 +1,225 @@
 <!DOCTYPE html>
-<html lang="es">
+<html class="light" lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>{% block title %}WorldCup ML{% endblock %} · UPTC</title>
+
+  <!-- Tailwind (Play CDN) -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <!-- Fuentes + iconos -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <!-- Chart.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "on-tertiary-fixed": "#2a1700",
+            "surface-container-lowest": "#ffffff",
+            "surface-container": "#e5eeff",
+            "on-error-container": "#93000a",
+            "on-tertiary-container": "#b87500",
+            "on-secondary-fixed-variant": "#005236",
+            "surface-container-highest": "#d3e4fe",
+            "on-primary-container": "#7c839b",
+            "on-primary-fixed": "#131b2e",
+            "on-tertiary-fixed-variant": "#653e00",
+            "surface-tint": "#565e74",
+            "tertiary-fixed": "#ffddb8",
+            "primary": "#0b1c30",
+            "secondary-fixed": "#6ffbbe",
+            "inverse-surface": "#213145",
+            "secondary": "#006c49",
+            "on-primary-fixed-variant": "#3f465c",
+            "outline-variant": "#c6c6cd",
+            "on-surface-variant": "#45464d",
+            "surface-variant": "#d3e4fe",
+            "tertiary": "#b87500",
+            "primary-container": "#131b2e",
+            "tertiary-fixed-dim": "#ffb95f",
+            "inverse-on-surface": "#eaf1ff",
+            "surface": "#f8f9ff",
+            "error-container": "#ffdad6",
+            "secondary-fixed-dim": "#4edea3",
+            "secondary-container": "#6cf8bb",
+            "on-surface": "#0b1c30",
+            "surface-bright": "#f8f9ff",
+            "error": "#ba1a1a",
+            "on-secondary-fixed": "#002113",
+            "surface-container-high": "#dce9ff",
+            "outline": "#76777d",
+            "surface-container-low": "#eff4ff",
+            "on-error": "#ffffff",
+            "primary-fixed": "#dae2fd",
+            "on-background": "#0b1c30",
+            "inverse-primary": "#bec6e0",
+            "on-tertiary": "#ffffff",
+            "surface-dim": "#cbdbf5",
+            "on-secondary": "#ffffff",
+            "on-secondary-container": "#00714d",
+            "background": "#f8f9ff",
+            "tertiary-container": "#2a1700",
+            "on-primary": "#ffffff",
+            "primary-fixed-dim": "#bec6e0"
+          },
+          borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+          spacing: {
+            "max-width": "1280px", "sm": "12px", "base": "8px", "margin-desktop": "48px",
+            "lg": "40px", "xl": "64px", "md": "24px", "gutter": "24px", "margin-mobile": "16px", "xs": "4px"
+          },
+          fontFamily: {
+            "headline-lg-mobile": ["Inter"], "body-lg": ["Inter"], "label-md": ["Inter"], "display-lg": ["Inter"],
+            "title-lg": ["Inter"], "headline-md": ["Inter"], "body-md": ["Inter"], "code-md": ["JetBrains Mono"], "headline-lg": ["Inter"]
+          },
+          fontSize: {
+            "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+            "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+            "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+            "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+            "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+            "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+            "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+            "code-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+            "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}]
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { background-color: #f8f9ff; color: #0b1c30; font-family: 'Inter', sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+    .nav-active .material-symbols-outlined { font-variation-settings: 'FILL' 1; }
+    .card {
+      background: #ffffff; border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.05), 0 1px 2px rgba(15,23,42,0.03);
+      border-radius: 0.75rem;
+    }
+    .bento-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; }
+    .chart-box { position: relative; width: 100%; }
+  </style>
+
   <script>
-    // Global Chart.js defaults for consistent palette and accessible text
+    // Chart.js defaults — tema claro consistente con el design system
     (function(){
-      var palette = ['#10b981','#f59e0b','#ef4444','#3b82f6','#8b5cf6','#14b8a6'];
+      var palette = ['#006c49','#b87500','#ba1a1a','#0b1c30','#7c839b','#45464d'];
       window.__WC_PALETTE = palette;
-      if(window.Chart){
-        try{
-          Chart.defaults.font.family = "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial";
-          Chart.defaults.color = 'rgba(230,238,248,0.95)';
-          Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(2,6,23,0.9)';
-          Chart.defaults.plugins.tooltip.titleColor = '#fff';
-          Chart.defaults.plugins.tooltip.bodyColor = '#fff';
-          Chart.defaults.plugins.legend.labels.color = 'rgba(230,238,248,0.9)';
+      if (window.Chart) {
+        try {
+          Chart.defaults.font.family = "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial";
+          Chart.defaults.color = '#45464d';
+          Chart.defaults.borderColor = 'rgba(15,23,42,0.08)';
+          Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(11,28,48,0.92)';
+          Chart.defaults.plugins.tooltip.titleColor = '#ffffff';
+          Chart.defaults.plugins.tooltip.bodyColor = '#e2e8f0';
+          Chart.defaults.plugins.tooltip.padding = 10;
+          Chart.defaults.plugins.tooltip.cornerRadius = 8;
+          Chart.defaults.plugins.legend.labels.color = '#45464d';
           Chart.defaults.plugins.legend.labels.usePointStyle = true;
-        }catch(e){ console.warn('Chart defaults not applied', e); }
+          Chart.defaults.plugins.legend.labels.padding = 14;
+          Chart.defaults.plugins.title.color = '#0b1c30';
+        } catch(e) { console.warn('Chart defaults not applied', e); }
       }
     })();
   </script>
 </head>
-<body>
-  <!-- ── Navbar ── -->
-  <nav class="navbar">
-    <div class="navbar-brand">
-      <span class="brand-icon">⚽</span>
-      <span class="brand-text">WorldCup <strong>ML</strong></span>
-      <span class="brand-sub">UPTC</span>
+
+<body class="bg-background text-on-background">
+
+  {% set nav_items = [
+    {'url': url_for('main.index'),                 'active': request.endpoint == 'main.index', 'icon': 'dashboard',         'label': 'Dashboard'},
+    {'url': url_for('prediccion.prediccion_form'), 'active': request.blueprint == 'prediccion', 'icon': 'online_prediction', 'label': 'Predicción'},
+    {'url': url_for('eda.eda'),                    'active': request.blueprint == 'eda',         'icon': 'analytics',         'label': 'EDA'},
+    {'url': url_for('cluster.clusteres'),          'active': request.blueprint == 'cluster',     'icon': 'group_work',        'label': 'Clústeres'},
+    {'url': url_for('metricas.metricas'),          'active': request.blueprint == 'metricas',    'icon': 'query_stats',       'label': 'Métricas'},
+    {'url': url_for('historial.historial'),        'active': request.blueprint == 'historial',   'icon': 'history',           'label': 'Historial'}
+  ] %}
+
+  <!-- ── Sidebar ── -->
+  <aside id="sidebar"
+         class="fixed left-0 top-0 h-full w-64 z-50 bg-surface-container-lowest border-r border-outline-variant shadow-sm
+                flex flex-col -translate-x-full md:translate-x-0 transition-transform duration-200">
+    <div class="px-md py-lg">
+      <div class="flex items-center gap-sm">
+        <span class="material-symbols-outlined text-primary text-3xl">sports_soccer</span>
+        <div class="flex flex-col leading-tight">
+          <span class="font-title-lg text-title-lg font-bold text-primary">UPTC Analytics</span>
+          <span class="font-label-md text-label-md text-on-surface-variant">ML Research Lab</span>
+        </div>
+      </div>
     </div>
-    <button class="navbar-toggle" aria-controls="nav-links" aria-expanded="false" aria-label="Mostrar navegación">☰</button>
-    <ul id="nav-links" class="navbar-links" role="menu">
-      <li role="none"><a role="menuitem" href="{{ url_for('main.index') }}" class="{% if request.endpoint == 'main.index' %}active{% endif %}">Dashboard</a></li>
-      <li role="none"><a role="menuitem" href="{{ url_for('prediccion.prediccion_form') }}" class="{% if request.blueprint == 'prediccion' %}active{% endif %}">Predicción</a></li>
-      <li role="none"><a role="menuitem" href="{{ url_for('eda.eda') }}" class="{% if request.blueprint == 'eda' %}active{% endif %}">EDA</a></li>
-      <li role="none"><a role="menuitem" href="{{ url_for('cluster.clusteres') }}" class="{% if request.blueprint == 'cluster' %}active{% endif %}">Clústeres</a></li>
-      <li role="none"><a role="menuitem" href="{{ url_for('metricas.metricas') }}" class="{% if request.blueprint == 'metricas' %}active{% endif %}">Métricas</a></li>
-      <li role="none"><a role="menuitem" href="{{ url_for('historial.historial') }}" class="{% if request.blueprint == 'historial' %}active{% endif %}">Historial</a></li>
-    </ul>
-  </nav>
+    <nav class="flex-1 px-sm space-y-xs overflow-y-auto">
+      {% for item in nav_items %}
+      <a href="{{ item.url }}"
+         class="flex items-center gap-sm px-md py-base rounded-lg transition-all duration-150
+                {% if item.active %}nav-active bg-secondary-container text-on-secondary-container font-semibold{% else %}text-on-surface-variant hover:bg-surface-container-low{% endif %}">
+        <span class="material-symbols-outlined">{{ item.icon }}</span>
+        <span class="font-label-md text-label-md">{{ item.label }}</span>
+      </a>
+      {% endfor %}
+    </nav>
+    <div class="p-md mt-auto">
+      <a href="{{ url_for('prediccion.prediccion_form') }}"
+         class="w-full bg-primary text-on-primary py-base px-md rounded-lg font-label-md text-label-md
+                flex items-center justify-center gap-xs hover:opacity-90 transition-opacity">
+        <span class="material-symbols-outlined text-[18px]">add</span>
+        Nueva predicción
+      </a>
+    </div>
+  </aside>
 
-  <!-- ── Contenido principal ── -->
-  <main class="main-content">
-    {% block content %}{% endblock %}
-  </main>
+  <!-- Overlay para móvil -->
+  <div id="sidebar-overlay" class="fixed inset-0 bg-black/30 z-40 hidden md:hidden"></div>
 
-  <!-- ── Footer ── -->
-  <footer class="footer">
-    <p>WorldCup ML · Universidad Pedagógica y Tecnológica de Colombia — UPTC · Electiva II: Machine Learning Aplicado</p>
-    <p>Hugo Andrés Vergara Sánchez &amp; Mileth Yonady Martínez Rojas · Ing. Viviana Alexandra Villanueva Cipagauta</p>
-  </footer>
+  <!-- ── Contenido ── -->
+  <div class="md:ml-64 min-h-screen flex flex-col">
+    <!-- Topbar -->
+    <header class="bg-surface-container-lowest border-b border-outline-variant shadow-sm sticky top-0 z-30">
+      <div class="flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop py-base">
+        <div class="flex items-center gap-sm">
+          <button id="sidebar-toggle" class="md:hidden p-xs -ml-1 rounded-lg hover:bg-surface-container text-on-surface-variant"
+                  aria-label="Abrir navegación">
+            <span class="material-symbols-outlined">menu</span>
+          </button>
+          <span class="font-headline-md text-headline-md font-bold text-primary">WorldCup ML · UPTC</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main class="flex-1 px-margin-mobile md:px-margin-desktop py-md md:py-lg w-full max-w-max-width mx-auto">
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-outline-variant bg-surface-container-lowest text-center px-md py-md text-on-surface-variant">
+      <p class="font-label-md text-label-md">WorldCup ML · Universidad Pedagógica y Tecnológica de Colombia — UPTC · Electiva II: Machine Learning Aplicado</p>
+      <p class="font-label-md text-label-md mt-xs">Hugo Andrés Vergara Sánchez &amp; Mileth Yonady Martínez Rojas · Ing. Viviana Alexandra Villanueva Cipagauta</p>
+    </footer>
+  </div>
 
   {% block scripts %}{% endblock %}
 
   <script>
-    // Navbar toggle for small screens: accessible and minimal
+    // Toggle del sidebar en móvil
     (function(){
-      var btn = document.querySelector('.navbar-toggle');
-      var nav = document.getElementById('nav-links');
-      if(!btn || !nav) return;
-      btn.addEventListener('click', function(){
-        var shown = nav.classList.toggle('show');
-        btn.setAttribute('aria-expanded', shown ? 'true' : 'false');
-      });
+      var toggle = document.getElementById('sidebar-toggle');
+      var sidebar = document.getElementById('sidebar');
+      var overlay = document.getElementById('sidebar-overlay');
+      if(!toggle || !sidebar) return;
+      function open(){ sidebar.classList.remove('-translate-x-full'); overlay.classList.remove('hidden'); }
+      function close(){ sidebar.classList.add('-translate-x-full'); overlay.classList.add('hidden'); }
+      toggle.addEventListener('click', open);
+      overlay.addEventListener('click', close);
+      sidebar.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', close); });
     })();
   </script>
 </body>

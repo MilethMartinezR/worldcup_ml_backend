@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WorldCup ML · UPTC Analytics</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@400&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        body {
+            background-color: #f8f9ff;
+            color: #0b1c30;
+            font-family: 'Inter', sans-serif;
+        }
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+        }
+        .glass-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+            border-radius: 0.5rem;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-tertiary-fixed": "#2a1700",
+                      "surface-container-lowest": "#ffffff",
+                      "surface-container": "#e5eeff",
+                      "on-error-container": "#93000a",
+                      "on-tertiary-container": "#b87500",
+                      "on-secondary-fixed-variant": "#005236",
+                      "surface-container-highest": "#d3e4fe",
+                      "on-primary-container": "#7c839b",
+                      "on-primary-fixed": "#131b2e",
+                      "on-tertiary-fixed-variant": "#653e00",
+                      "surface-tint": "#565e74",
+                      "tertiary-fixed": "#ffddb8",
+                      "primary": "#000000",
+                      "secondary-fixed": "#6ffbbe",
+                      "inverse-surface": "#213145",
+                      "secondary": "#006c49",
+                      "on-primary-fixed-variant": "#3f465c",
+                      "outline-variant": "#c6c6cd",
+                      "on-surface-variant": "#45464d",
+                      "surface-variant": "#d3e4fe",
+                      "tertiary": "#000000",
+                      "primary-container": "#131b2e",
+                      "tertiary-fixed-dim": "#ffb95f",
+                      "inverse-on-surface": "#eaf1ff",
+                      "surface": "#f8f9ff",
+                      "error-container": "#ffdad6",
+                      "secondary-fixed-dim": "#4edea3",
+                      "secondary-container": "#6cf8bb",
+                      "on-surface": "#0b1c30",
+                      "surface-bright": "#f8f9ff",
+                      "error": "#ba1a1a",
+                      "on-secondary-fixed": "#002113",
+                      "surface-container-high": "#dce9ff",
+                      "outline": "#76777d",
+                      "surface-container-low": "#eff4ff",
+                      "on-error": "#ffffff",
+                      "primary-fixed": "#dae2fd",
+                      "on-background": "#0b1c30",
+                      "inverse-primary": "#bec6e0",
+                      "on-tertiary": "#ffffff",
+                      "surface-dim": "#cbdbf5",
+                      "on-secondary": "#ffffff",
+                      "on-secondary-container": "#00714d",
+                      "background": "#f8f9ff",
+                      "tertiary-container": "#2a1700",
+                      "on-primary": "#ffffff",
+                      "primary-fixed-dim": "#bec6e0"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "max-width": "1280px",
+                      "sm": "12px",
+                      "base": "8px",
+                      "margin-desktop": "48px",
+                      "lg": "40px",
+                      "xl": "64px",
+                      "md": "24px",
+                      "gutter": "24px",
+                      "margin-mobile": "16px",
+                      "xs": "4px"
+              },
+              "fontFamily": {
+                      "headline-lg-mobile": ["Inter"],
+                      "body-lg": ["Inter"],
+                      "label-md": ["Inter"],
+                      "display-lg": ["Inter"],
+                      "title-lg": ["Inter"],
+                      "headline-md": ["Inter"],
+                      "body-md": ["Inter"],
+                      "code-md": ["JetBrains Mono"],
+                      "headline-lg": ["Inter"]
+              },
+              "fontSize": {
+                      "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                      "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                      "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "code-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}]
+              }
+            },
+          },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background">
+<!-- TopNavBar (Horizontal - Hidden on mobile) -->
+<header class="hidden md:flex bg-surface-container-lowest fixed top-0 w-full z-50 border-b border-outline-variant shadow-sm h-16 items-center px-margin-desktop justify-between">
+<div class="flex items-center gap-base">
+<span class="font-headline-md text-headline-md font-bold text-primary">WorldCup ML · UPTC</span>
+</div>
+<div class="flex items-center gap-md">
+<div class="relative">
+<span class="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline">search</span>
+<input class="pl-10 pr-4 py-1.5 rounded-lg border border-outline-variant bg-surface-container-low text-body-md focus:ring-1 focus:ring-primary focus:outline-none w-64" placeholder="Search analytics..." type="text"/>
+</div>
+<div class="flex gap-sm">
+<button class="p-2 hover:bg-surface-container transition-colors rounded-full">
+<span class="material-symbols-outlined text-on-surface-variant">notifications</span>
+</button>
+<button class="p-2 hover:bg-surface-container transition-colors rounded-full">
+<span class="material-symbols-outlined text-on-surface-variant">settings</span>
+</button>
+</div>
+<img alt="User Analyst Profile" class="w-8 h-8 rounded-full border border-outline-variant" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhWBbJZ1oylWL07biV1h5tm4fu0vF4zJ9lX3bmWjNAQdDG8-Wue4GAcVms3owsukVeXy3LbKQytH36hIRKjK-kZm03mvaDJpu-loNWN4E7l-Xv8OLU_8ELQQOKfgrUF2dt92N82SSBhVgKRwJabEdssu-KH-k9Ho7xlyCqCQTbemoqW0JEBvWXdmY-_e92N2Vm7R0ENDMWa2UekP5-PD4pCEQBtGMC9BBf7tdN3m0XZgJ9yqwdxtW8I987RzgaG2lr0pMKcgwKlL8"/>
+</div>
+</header>
+<!-- SideNavBar (Fixed - Hidden on mobile) -->
+<aside class="hidden md:flex flex-col fixed left-0 top-0 h-full w-64 bg-surface-container-lowest border-r border-outline-variant z-40 pt-20">
+<div class="px-md mb-lg">
+<div class="flex flex-col">
+<span class="font-title-lg text-title-lg font-bold text-primary">UPTC Analytics</span>
+<span class="font-label-md text-label-md text-on-surface-variant">ML Research Lab</span>
+</div>
+</div>
+<nav class="flex-1 px-sm space-y-xs">
+<!-- Dashboard Item (Active) -->
+<a class="flex items-center gap-sm px-md py-base cursor-pointer bg-secondary-container text-on-secondary-container font-semibold rounded-lg" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</a>
+<!-- Prediction Item -->
+<a class="flex items-center gap-sm px-md py-base cursor-pointer text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all duration-150" href="#">
+<span class="material-symbols-outlined">online_prediction</span>
+<span class="font-label-md text-label-md">Prediction</span>
+</a>
+<!-- EDA Item -->
+<a class="flex items-center gap-sm px-md py-base cursor-pointer text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all duration-150" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-label-md text-label-md">EDA</span>
+</a>
+<!-- Clusters Item -->
+<a class="flex items-center gap-sm px-md py-base cursor-pointer text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all duration-150" href="#">
+<span class="material-symbols-outlined">group_work</span>
+<span class="font-label-md text-label-md">Clusters</span>
+</a>
+<!-- Metrics Item -->
+<a class="flex items-center gap-sm px-md py-base cursor-pointer text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all duration-150" href="#">
+<span class="material-symbols-outlined">query_stats</span>
+<span class="font-label-md text-label-md">Metrics</span>
+</a>
+<!-- History Item -->
+<a class="flex items-center gap-sm px-md py-base cursor-pointer text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all duration-150" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="font-label-md text-label-md">History</span>
+</a>
+</nav>
+<div class="p-md mt-auto">
+<button class="w-full bg-primary text-on-primary py-base px-md rounded-lg font-label-md flex items-center justify-center gap-xs hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined text-[18px]">add</span>
+                New Analysis
+            </button>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="md:ml-64 pt-20 pb-16 px-margin-mobile md:px-margin-desktop min-h-screen">
+<div class="max-w-max-width mx-auto">
+<!-- Page Header -->
+<div class="mb-lg">
+<h1 class="font-headline-lg text-headline-lg mb-xs">Research Dashboard</h1>
+<p class="text-on-surface-variant font-body-md">Real-time ML insights and dataset intelligence for World Cup historical performance.</p>
+</div>
+<!-- System Status Row -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-md mb-lg">
+<div class="glass-card p-md flex items-center gap-md">
+<div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[28px]">database</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface-variant uppercase">Dataset Active</p>
+<p class="font-title-lg text-title-lg text-primary">FIFA_WC_Historical.csv</p>
+<span class="text-[10px] font-code-md text-secondary bg-secondary-container px-1.5 py-0.5 rounded">v2.4 STABLE</span>
+</div>
+</div>
+<div class="glass-card p-md flex items-center gap-md">
+<div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[28px]">psychology</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface-variant uppercase">Active Models</p>
+<p class="font-title-lg text-title-lg text-primary">XGBoost-Regressor v4</p>
+<div class="flex gap-xs mt-1">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+<span class="text-[10px] font-label-md text-on-surface-variant">Operational · 98.2% Accuracy</span>
+</div>
+</div>
+</div>
+<div class="glass-card p-md flex items-center gap-md">
+<div class="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[28px]">speed</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface-variant uppercase">System Latency</p>
+<p class="font-title-lg text-title-lg text-primary">42ms Inference</p>
+<span class="text-[10px] font-label-md text-on-surface-variant italic">Region: UPTC-INTERNAL-01</span>
+</div>
+</div>
+</section>
+<!-- Bento Grid Intelligence -->
+<section class="bento-grid mb-lg">
+<!-- Data Distribution Chart -->
+<div class="glass-card col-span-12 md:col-span-8 p-md">
+<div class="flex justify-between items-center mb-md">
+<h2 class="font-title-lg text-title-lg">Dataset Intelligence</h2>
+<button class="text-primary font-label-md flex items-center gap-xs">
+                            Export PDF <span class="material-symbols-outlined text-[16px]">download</span>
+</button>
+</div>
+<div class="h-64 w-full bg-surface-container-low rounded-lg border border-outline-variant relative overflow-hidden flex items-end px-md gap-sm pb-base">
+<!-- Simulated Bar Chart -->
+<div class="flex-1 bg-primary opacity-20 h-[40%] rounded-t-sm"></div>
+<div class="flex-1 bg-primary opacity-40 h-[60%] rounded-t-sm"></div>
+<div class="flex-1 bg-primary opacity-60 h-[85%] rounded-t-sm"></div>
+<div class="flex-1 bg-primary h-[100%] rounded-t-sm"></div>
+<div class="flex-1 bg-primary opacity-70 h-[75%] rounded-t-sm"></div>
+<div class="flex-1 bg-primary opacity-40 h-[55%] rounded-t-sm"></div>
+<div class="flex-1 bg-primary opacity-20 h-[30%] rounded-t-sm"></div>
+<div class="flex-1 bg-primary opacity-10 h-[15%] rounded-t-sm"></div>
+<!-- Overlay Legend -->
+<div class="absolute inset-0 p-md flex flex-col justify-start">
+<div class="flex gap-md mb-xs">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="font-label-md text-label-md">Goal Probability</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-outline-variant"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Baseline</span>
+</div>
+</div>
+<span class="font-code-md text-label-md text-on-surface-variant opacity-60">n=4,285 training samples parsed</span>
+</div>
+</div>
+</div>
+<!-- Quick Actions -->
+<div class="glass-card col-span-12 md:col-span-4 p-md">
+<h2 class="font-title-lg text-title-lg mb-md">Quick Actions</h2>
+<div class="space-y-sm">
+<button class="w-full text-left p-base rounded-lg border border-outline-variant hover:bg-surface-container transition-all flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">upload_file</span>
+<div>
+<p class="font-label-md text-label-md text-primary">Upload Match Logs</p>
+<p class="text-[10px] text-on-surface-variant">Process CSV or JSON</p>
+</div>
+</button>
+<button class="w-full text-left p-base rounded-lg border border-outline-variant hover:bg-surface-container transition-all flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">play_circle</span>
+<div>
+<p class="font-label-md text-label-md text-primary">Run Retraining</p>
+<p class="text-[10px] text-on-surface-variant">Epochs: 150 (Auto-stop)</p>
+</div>
+</button>
+<button class="w-full text-left p-base rounded-lg border border-outline-variant hover:bg-surface-container transition-all flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">share</span>
+<div>
+<p class="font-label-md text-label-md text-primary">Share Report</p>
+<p class="text-[10px] text-on-surface-variant">Generate secret URL</p>
+</div>
+</button>
+<button class="w-full text-left p-base rounded-lg border border-outline-variant hover:bg-surface-container transition-all flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">terminal</span>
+<div>
+<p class="font-label-md text-label-md text-primary">API Endpoint</p>
+<p class="text-[10px] text-on-surface-variant">View documentation</p>
+</div>
+</button>
+</div>
+</div>
+</section>
+<!-- Recent Predictions Table -->
+<section class="glass-card overflow-hidden">
+<div class="p-md border-b border-outline-variant flex justify-between items-center bg-surface-container-lowest">
+<h2 class="font-title-lg text-title-lg">Recent Predictions</h2>
+<div class="flex gap-sm">
+<select class="rounded-lg border-outline-variant text-body-md py-1 px-3 focus:ring-primary focus:border-primary">
+<option>Last 24 Hours</option>
+<option>Last 7 Days</option>
+</select>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant">
+<th class="text-left px-md py-base font-label-md uppercase tracking-wider">Match ID</th>
+<th class="text-left px-md py-base font-label-md uppercase tracking-wider">Home Team</th>
+<th class="text-left px-md py-base font-label-md uppercase tracking-wider">Away Team</th>
+<th class="text-left px-md py-base font-label-md uppercase tracking-wider">Prediction</th>
+<th class="text-left px-md py-base font-label-md uppercase tracking-wider">Confidence</th>
+<th class="text-left px-md py-base font-label-md uppercase tracking-wider">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr class="hover:bg-slate-50 transition-colors">
+<td class="px-md py-md font-code-md text-body-md">#WC-2026-001</td>
+<td class="px-md py-md font-body-md">Argentina</td>
+<td class="px-md py-md font-body-md">France</td>
+<td class="px-md py-md font-semibold text-primary">Home Win (2-1)</td>
+<td class="px-md py-md">
+<div class="flex items-center gap-sm">
+<div class="w-24 h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="bg-secondary h-full w-[82%]"></div>
+</div>
+<span class="text-body-md font-medium">82%</span>
+</div>
+</td>
+<td class="px-md py-md">
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-label-md">Validated</span>
+</td>
+</tr>
+<tr class="bg-slate-50/50 hover:bg-slate-50 transition-colors">
+<td class="px-md py-md font-code-md text-body-md">#WC-2026-002</td>
+<td class="px-md py-md font-body-md">Brazil</td>
+<td class="px-md py-md font-body-md">England</td>
+<td class="px-md py-md font-semibold text-primary">Draw (1-1)</td>
+<td class="px-md py-md">
+<div class="flex items-center gap-sm">
+<div class="w-24 h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="bg-secondary h-full w-[64%]"></div>
+</div>
+<span class="text-body-md font-medium">64%</span>
+</div>
+</td>
+<td class="px-md py-md">
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-label-md">Validated</span>
+</td>
+</tr>
+<tr class="hover:bg-slate-50 transition-colors">
+<td class="px-md py-md font-code-md text-body-md">#WC-2026-003</td>
+<td class="px-md py-md font-body-md">Colombia</td>
+<td class="px-md py-md font-body-md">Germany</td>
+<td class="px-md py-md font-semibold text-primary">Away Win (0-2)</td>
+<td class="px-md py-md">
+<div class="flex items-center gap-sm">
+<div class="w-24 h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="bg-secondary h-full w-[78%]"></div>
+</div>
+<span class="text-body-md font-medium">78%</span>
+</div>
+</td>
+<td class="px-md py-md">
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed text-label-md">Pending</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-md bg-surface-container-low text-center">
+<button class="text-primary font-label-md hover:underline">View All Analysis History</button>
+</div>
+</section>
+</div>
+</main>
+<!-- BottomNavBar (Visible only on mobile) -->
+<nav class="md:hidden fixed bottom-0 w-full bg-surface-container-lowest border-t border-outline-variant flex justify-around items-center h-16 px-md z-50">
+<a class="flex flex-col items-center text-primary" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span class="text-[10px] font-label-md">Home</span>
+</a>
+<a class="flex flex-col items-center text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">online_prediction</span>
+<span class="text-[10px] font-label-md">Predict</span>
+</a>
+<a class="flex flex-col items-center text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span class="text-[10px] font-label-md">EDA</span>
+</a>
+<a class="flex flex-col items-center text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="text-[10px] font-label-md">History</span>
+</a>
+<a class="flex flex-col items-center text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-[10px] font-label-md">Settings</span>
+</a>
+</nav>
+<!-- Contextual FAB for Home -->
+<button class="fixed bottom-20 md:bottom-10 right-6 md:right-10 w-14 h-14 bg-primary text-on-primary rounded-full shadow-lg flex items-center justify-center hover:scale-105 transition-transform z-40">
+<span class="material-symbols-outlined text-[32px]">add</span>
+</button>
+</body></html>

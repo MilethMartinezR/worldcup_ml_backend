@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Match Prediction · WorldCup ML</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@400&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed": "#2a1700",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container": "#e5eeff",
+                        "on-error-container": "#93000a",
+                        "on-tertiary-container": "#b87500",
+                        "on-secondary-fixed-variant": "#005236",
+                        "surface-container-highest": "#d3e4fe",
+                        "on-primary-container": "#7c839b",
+                        "on-primary-fixed": "#131b2e",
+                        "on-tertiary-fixed-variant": "#653e00",
+                        "surface-tint": "#565e74",
+                        "tertiary-fixed": "#ffddb8",
+                        "primary": "#000000",
+                        "secondary-fixed": "#6ffbbe",
+                        "inverse-surface": "#213145",
+                        "secondary": "#006c49",
+                        "on-primary-fixed-variant": "#3f465c",
+                        "outline-variant": "#c6c6cd",
+                        "on-surface-variant": "#45464d",
+                        "surface-variant": "#d3e4fe",
+                        "tertiary": "#000000",
+                        "primary-container": "#131b2e",
+                        "tertiary-fixed-dim": "#ffb95f",
+                        "inverse-on-surface": "#eaf1ff",
+                        "surface": "#f8f9ff",
+                        "error-container": "#ffdad6",
+                        "secondary-fixed-dim": "#4edea3",
+                        "secondary-container": "#6cf8bb",
+                        "on-surface": "#0b1c30",
+                        "surface-bright": "#f8f9ff",
+                        "error": "#ba1a1a",
+                        "on-secondary-fixed": "#002113",
+                        "surface-container-high": "#dce9ff",
+                        "outline": "#76777d",
+                        "surface-container-low": "#eff4ff",
+                        "on-error": "#ffffff",
+                        "primary-fixed": "#dae2fd",
+                        "on-background": "#0b1c30",
+                        "inverse-primary": "#bec6e0",
+                        "on-tertiary": "#ffffff",
+                        "surface-dim": "#cbdbf5",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-container": "#00714d",
+                        "background": "#f8f9ff",
+                        "tertiary-container": "#2a1700",
+                        "on-primary": "#ffffff",
+                        "primary-fixed-dim": "#bec6e0"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "max-width": "1280px",
+                        "sm": "12px",
+                        "base": "8px",
+                        "margin-desktop": "48px",
+                        "lg": "40px",
+                        "xl": "64px",
+                        "md": "24px",
+                        "gutter": "24px",
+                        "margin-mobile": "16px",
+                        "xs": "4px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "label-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "title-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "code-md": ["JetBrains Mono"],
+                        "headline-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "code-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #F8FAFC;
+        }
+        .level-1 {
+            background-color: white;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+        }
+    </style>
+</head>
+<body class="font-body-md text-on-background">
+<!-- SideNavBar (Authority: JSON) -->
+<nav class="flex flex-col fixed left-0 top-0 h-full z-40 bg-surface-container-lowest dark:bg-surface-container-lowest border-r border-outline-variant shadow-sm w-64 md:flex hidden">
+<div class="px-md py-lg">
+<h1 class="font-title-lg text-title-lg font-bold text-primary">UPTC Analytics</h1>
+<p class="font-label-md text-label-md text-on-surface-variant">ML Research Lab</p>
+</div>
+<div class="flex-1 px-sm">
+<!-- Navigation Items Mapping -->
+<div class="flex items-center gap-sm px-md py-base my-xs mx-sm cursor-pointer text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all duration-150">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</div>
+<!-- ACTIVE: Prediction -->
+<div class="flex items-center gap-sm px-md py-base my-xs mx-sm cursor-pointer bg-secondary-container text-on-secondary-container font-semibold rounded-lg transition-all duration-150">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">online_prediction</span>
+<span class="font-label-md text-label-md">Prediction</span>
+</div>
+<div class="flex items-center gap-sm px-md py-base my-xs mx-sm cursor-pointer text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all duration-150">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-label-md text-label-md">EDA</span>
+</div>
+<div class="flex items-center gap-sm px-md py-base my-xs mx-sm cursor-pointer text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all duration-150">
+<span class="material-symbols-outlined">group_work</span>
+<span class="font-label-md text-label-md">Clusters</span>
+</div>
+<div class="flex items-center gap-sm px-md py-base my-xs mx-sm cursor-pointer text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all duration-150">
+<span class="material-symbols-outlined">query_stats</span>
+<span class="font-label-md text-label-md">Metrics</span>
+</div>
+<div class="flex items-center gap-sm px-md py-base my-xs mx-sm cursor-pointer text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all duration-150">
+<span class="material-symbols-outlined">history</span>
+<span class="font-label-md text-label-md">History</span>
+</div>
+</div>
+<div class="p-md">
+<button class="w-full py-base bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:bg-opacity-90 transition-colors">
+                New Analysis
+            </button>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="md:ml-64 min-h-screen">
+<!-- TopNavBar (Authority: JSON) -->
+<header class="bg-surface-container-lowest dark:bg-surface-container-lowest text-primary border-b border-outline-variant shadow-sm docked full-width top-0 sticky z-30">
+<div class="flex justify-between items-center w-full px-margin-desktop py-base max-w-max-width mx-auto">
+<div class="font-headline-md text-headline-md font-bold text-primary">WorldCup ML · UPTC</div>
+<div class="flex items-center gap-md">
+<div class="hidden lg:flex items-center bg-surface-container-low rounded-full px-sm py-xs border border-outline-variant">
+<span class="material-symbols-outlined text-on-surface-variant">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-md w-64" placeholder="Search models..." type="text"/>
+</div>
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined cursor-pointer hover:bg-surface-container p-xs rounded-full transition-colors">notifications</span>
+<span class="material-symbols-outlined cursor-pointer hover:bg-surface-container p-xs rounded-full transition-colors">settings</span>
+<img alt="User Analyst Profile" class="w-8 h-8 rounded-full border border-outline" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBW-DyRG8FSUDgTuNh6zZMNDeJY712ffCg2qMPtT4M6BdxtM3r7rxn0a12aQd67zNs_HlD4yX4-6jJgUTP0PBm1fD6mXjoLX6SGBP2Xm9hBCH0o6AI_jt19Tq6BPpbQPOPqt0w85Dzq8CXoDrCpGevdXIUghdnjKRQPkfhjlt0GKXMb9O-0cWVU-7aGa8dzWUhO2TP4OR-sb9Kbw_XqU0SCgXy-Hy6z89XCbNGGy8KNI8lFHJQHLApCbbME2HwXvyvnOiT7CtU-LBA"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Prediction Content -->
+<div class="max-w-max-width mx-auto px-margin-desktop py-xl">
+<div class="mb-lg">
+<h2 class="font-headline-lg text-headline-lg text-primary">Match Prediction Engine</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Input match parameters to generate probability distributions and tactical outcome forecasts.</p>
+</div>
+<!-- Two-Column Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<!-- Left Column: Input Form -->
+<section class="lg:col-span-5 flex flex-col gap-md">
+<div class="level-1 p-md rounded-xl">
+<h3 class="font-title-lg text-title-lg mb-md flex items-center gap-sm">
+<span class="material-symbols-outlined">stadium</span>
+                            Venue &amp; Context
+                        </h3>
+<div class="space-y-md">
+<div>
+<label class="font-label-md text-label-md text-on-surface-variant block mb-xs uppercase">Stadium Name</label>
+<select class="w-full bg-white border border-outline-variant rounded-lg px-sm py-base focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all text-body-md">
+<option>Lusail Stadium, Qatar</option>
+<option>Maracanã, Brazil</option>
+<option>Wembley, England</option>
+<option>Estadio Azteca, Mexico</option>
+</select>
+</div>
+<div class="grid grid-cols-2 gap-sm">
+<div>
+<label class="font-label-md text-label-md text-on-surface-variant block mb-xs uppercase">Attendance</label>
+<input class="w-full bg-white border border-outline-variant rounded-lg px-sm py-base focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all text-body-md" type="number" value="88966"/>
+</div>
+<div>
+<label class="font-label-md text-label-md text-on-surface-variant block mb-xs uppercase">Weather (0-1)</label>
+<input class="w-full accent-primary h-8" type="range"/>
+</div>
+</div>
+</div>
+</div>
+<div class="level-1 p-md rounded-xl">
+<h3 class="font-title-lg text-title-lg mb-md flex items-center gap-sm">
+<span class="material-symbols-outlined">groups</span>
+                            Team Selection
+                        </h3>
+<div class="space-y-md">
+<div>
+<label class="font-label-md text-label-md text-on-surface-variant block mb-xs uppercase">Home Team</label>
+<div class="flex items-center gap-sm border border-outline-variant rounded-lg px-sm py-base bg-white">
+<span class="w-6 h-4 bg-primary-container rounded-sm"></span>
+<span class="text-body-md font-semibold">Argentina</span>
+<span class="material-symbols-outlined ml-auto text-on-surface-variant">expand_more</span>
+</div>
+</div>
+<div class="flex justify-center -my-base">
+<div class="bg-surface-container rounded-full p-xs border border-outline-variant z-10">
+<span class="material-symbols-outlined text-primary">swap_vert</span>
+</div>
+</div>
+<div>
+<label class="font-label-md text-label-md text-on-surface-variant block mb-xs uppercase">Away Team</label>
+<div class="flex items-center gap-sm border border-outline-variant rounded-lg px-sm py-base bg-white">
+<span class="w-6 h-4 bg-on-tertiary-container rounded-sm"></span>
+<span class="text-body-md font-semibold">France</span>
+<span class="material-symbols-outlined ml-auto text-on-surface-variant">expand_more</span>
+</div>
+</div>
+</div>
+</div>
+<button class="w-full py-md bg-primary text-on-primary font-title-lg text-title-lg rounded-xl flex items-center justify-center gap-sm hover:bg-opacity-90 active:scale-[0.98] transition-all shadow-md">
+<span class="material-symbols-outlined">bolt</span>
+                        Execute ML Prediction
+                    </button>
+</section>
+<!-- Right Column: Result Card -->
+<section class="lg:col-span-7">
+<div class="level-1 rounded-xl overflow-hidden">
+<div class="bg-primary p-lg text-on-primary relative overflow-hidden">
+<div class="absolute top-0 right-0 opacity-10 -mr-16 -mt-16">
+<span class="material-symbols-outlined !text-[200px]" style="font-variation-settings: 'FILL' 1;">trophy</span>
+</div>
+<div class="relative z-10">
+<div class="flex items-center gap-sm mb-base">
+<span class="bg-secondary text-on-secondary px-sm py-xs rounded-full font-label-md text-label-md">PREDICTED WINNER</span>
+<span class="text-on-primary/60 font-label-md text-label-md uppercase tracking-widest">Model: XGBoost-v4</span>
+</div>
+<h4 class="font-display-lg text-display-lg">ARGENTINA</h4>
+<p class="font-body-lg text-body-lg text-on-primary/80">Home Win with 74.2% Confidence</p>
+</div>
+</div>
+<div class="p-lg space-y-xl">
+<!-- Probability Bars -->
+<div class="space-y-md">
+<div class="flex justify-between items-end mb-xs">
+<span class="font-title-lg text-title-lg">Probability Distribution</span>
+<span class="font-code-md text-code-md text-on-surface-variant">N=10,000 simulations</span>
+</div>
+<div class="space-y-sm">
+<div class="group">
+<div class="flex justify-between mb-xs">
+<span class="font-label-md text-label-md text-primary uppercase">Home (Argentina)</span>
+<span class="font-label-md text-label-md text-primary">74.2%</span>
+</div>
+<div class="h-4 w-full bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 74.2%"></div>
+</div>
+</div>
+<div class="group">
+<div class="flex justify-between mb-xs">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase">Draw</span>
+<span class="font-label-md text-label-md text-on-surface-variant">18.5%</span>
+</div>
+<div class="h-4 w-full bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-outline rounded-full" style="width: 18.5%"></div>
+</div>
+</div>
+<div class="group">
+<div class="flex justify-between mb-xs">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase">Away (France)</span>
+<span class="font-label-md text-label-md text-on-surface-variant">7.3%</span>
+</div>
+<div class="h-4 w-full bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-outline-variant rounded-full" style="width: 7.3%"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Match Insights Grid -->
+<div class="grid grid-cols-2 gap-md">
+<div class="p-md rounded-lg bg-surface-container-low border border-outline-variant">
+<div class="flex items-center gap-sm text-on-surface-variant mb-xs">
+<span class="material-symbols-outlined text-sm">score</span>
+<span class="font-label-md text-label-md uppercase">Expected Goals (xG)</span>
+</div>
+<div class="font-headline-md text-headline-md text-primary">2.41 - 0.88</div>
+</div>
+<div class="p-md rounded-lg bg-surface-container-low border border-outline-variant">
+<div class="flex items-center gap-sm text-on-surface-variant mb-xs">
+<span class="material-symbols-outlined text-sm">psychology</span>
+<span class="font-label-md text-label-md uppercase">Momentum Score</span>
+</div>
+<div class="font-headline-md text-headline-md text-secondary">+12.4 index</div>
+</div>
+</div>
+<!-- Match Map Image -->
+<div class="relative h-64 rounded-xl overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="A professional aerial photograph of the Lusail Iconic Stadium in Qatar during a clear day. The architecture is grand and modern, with the golden exterior gleaming under the desert sun. The surrounding landscape is clean and minimalist, reinforcing a high-end corporate aesthetic. The image captures the scale and prestigious atmosphere of a world-class football venue with soft, natural lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD8S4iDiVNBe47RQFiatvgpX0Fbg2w8pfhKgTcHibalSe7kmdkXtvZ334LdonQ3Ih5Lf_05vNnBQb1V7Ab2kcsTHdIrQaQTxypAWkkWfyXOC6LEuRzCdr9LVQNgrwxau1iai1G1yZ5G2rFCTHWS0n59WGvpu7p23rfpB-kdoJ-NutE4y2QF4FM_TEW4o0rQDCSaFF_wicZmuXrfxxSh1Uq2PSYQnb71Sbu6RLgrGX-Jdw8vU51UjoVgrPxN33L3P9HadbqRluLTJW0"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent flex items-end p-md">
+<div>
+<div class="flex items-center gap-xs text-white">
+<span class="material-symbols-outlined text-sm">location_on</span>
+<span class="font-label-md text-label-md uppercase">Lusail, Qatar</span>
+</div>
+<p class="text-white font-semibold">Venue Heatmap Forecast Available</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+</main>
+<!-- Interactive script for range and simulation feel -->
+<script>
+        document.querySelectorAll('input[type="range"]').forEach(range => {
+            range.addEventListener('input', (e) => {
+                // Subtle reactive logic could go here
+            });
+        });
+
+        // Hover animation for cards
+        const cards = document.querySelectorAll('.level-1');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-2px)';
+                card.style.transition = 'transform 0.2s ease-out';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0px)';
+            });
+        });
+    </script>
+</body></html>

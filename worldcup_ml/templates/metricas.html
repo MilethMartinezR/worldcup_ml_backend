@@ -2,88 +2,149 @@
 {% block title %}Métricas{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <h1>Métricas de Evaluación</h1>
-  <p class="page-subtitle">Desempeño de los modelos supervisado y no supervisado</p>
+<div class="mb-lg">
+  <h1 class="font-headline-lg text-headline-lg text-on-surface">Métricas de Evaluación</h1>
+  <p class="font-body-lg text-body-lg text-on-surface-variant mt-xs max-w-2xl">
+    Desglose del desempeño de los modelos Random Forest (supervisado) y K-Means (no supervisado)
+    entrenados con datos históricos de la Copa Mundial.
+  </p>
 </div>
 
-<!-- ══ MODELO SUPERVISADO ══════════════════════════════════════════════════ -->
+<!-- ══ SUPERVISADO ══ -->
 {% if supervised %}
-<section class="section">
-  <h2 class="section-title">Modelo Supervisado — Random Forest Classifier</h2>
+<section class="mb-xl">
+  <div class="flex items-center gap-sm mb-md">
+    <span class="material-symbols-outlined text-primary">forest</span>
+    <h2 class="font-headline-md text-headline-md">Random Forest — Desempeño</h2>
+  </div>
 
-  <div class="stats-grid">
-    <div class="stat-card stat-highlight">
-      <div class="stat-value">{{ (supervised.train_accuracy * 100) | round(1) }}%</div>
-      <div class="stat-label">Accuracy (train)</div>
+  <div class="bento-grid mb-md">
+    <!-- Accuracy -->
+    <div class="card p-md col-span-12 md:col-span-4 flex flex-col justify-between">
+      <div>
+        <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Accuracy (train)</span>
+        <div class="mt-base flex items-baseline gap-xs">
+          <span class="font-display-lg text-display-lg">{{ (supervised.train_accuracy * 100) | round(1) }}</span>
+          <span class="font-headline-md text-headline-md text-on-surface-variant">%</span>
+        </div>
+      </div>
+      <div class="mt-md">
+        <div class="w-full bg-surface-container-high rounded-full h-2">
+          <div class="bg-secondary h-2 rounded-full" style="width: {{ (supervised.train_accuracy * 100) | round(1) }}%"></div>
+        </div>
+      </div>
     </div>
-    <div class="stat-card stat-highlight">
-      <div class="stat-value">{{ (supervised.train_f1_macro * 100) | round(1) }}%</div>
-      <div class="stat-label">F1-macro (train)</div>
+
+    <!-- F1 -->
+    <div class="card p-md col-span-12 md:col-span-4 flex flex-col justify-between">
+      <div>
+        <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">F1-macro</span>
+        <div class="mt-base flex items-baseline gap-xs">
+          <span class="font-display-lg text-display-lg">{{ (supervised.train_f1_macro * 100) | round(1) }}</span>
+          <span class="font-headline-md text-headline-md text-on-surface-variant">%</span>
+        </div>
+      </div>
+      <div class="mt-md grid grid-cols-2 gap-sm">
+        <div>
+          <p class="font-label-md text-label-md text-on-surface-variant">F1-macro (CV)</p>
+          <p class="font-title-lg text-title-lg">{{ (supervised.cv_f1_macro_mean * 100) | round(1) }}%</p>
+        </div>
+        <div>
+          <p class="font-label-md text-label-md text-on-surface-variant">Desv. CV</p>
+          <p class="font-title-lg text-title-lg">±{{ (supervised.cv_f1_macro_std * 100) | round(1) }}%</p>
+        </div>
+      </div>
     </div>
-    <div class="stat-card">
-      <div class="stat-value">{{ (supervised.cv_f1_macro_mean * 100) | round(1) }}%</div>
-      <div class="stat-label">F1-macro (CV 5-fold)</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-value">±{{ (supervised.cv_f1_macro_std * 100) | round(1) }}%</div>
-      <div class="stat-label">Desviación estándar CV</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-value">{{ supervised.n_samples }}</div>
-      <div class="stat-label">Muestras</div>
+
+    <!-- Training stats -->
+    <div class="card p-md col-span-12 md:col-span-4">
+      <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Parámetros</span>
+      <div class="mt-md space-y-sm">
+        <div class="flex justify-between items-center py-xs border-b border-outline-variant">
+          <span class="font-body-md text-body-md">Tipo</span>
+          <span class="font-code-md text-code-md">Random Forest</span>
+        </div>
+        <div class="flex justify-between items-center py-xs border-b border-outline-variant">
+          <span class="font-body-md text-body-md">Muestras</span>
+          <span class="font-code-md text-code-md">{{ supervised.n_samples }}</span>
+        </div>
+        <div class="flex justify-between items-center py-xs">
+          <span class="font-body-md text-body-md">Clases</span>
+          <span class="font-code-md text-code-md">{{ supervised.classes | join(', ') }}</span>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- Reporte de clasificación -->
   {% if supervised.classification_report %}
-  <h3>Reporte de clasificación</h3>
-  <div class="table-wrapper">
-    <table class="data-table">
-      <thead><tr><th>Clase</th><th>Precisión</th><th>Recall</th><th>F1-score</th><th>Soporte</th></tr></thead>
-      <tbody>
-        {% for cls in supervised.classes %}
-        {% set rpt = supervised.classification_report.get(cls, {}) %}
-        <tr>
-          <td><span class="badge badge-{{ cls }}">{{ cls }}</span></td>
-          <td>{{ (rpt.precision * 100) | round(1) }}%</td>
-          <td>{{ (rpt.recall * 100) | round(1) }}%</td>
-          <td>{{ (rpt['f1-score'] * 100) | round(1) }}%</td>
-          <td>{{ rpt.support | int }}</td>
-        </tr>
-        {% endfor %}
-        {% set avg = supervised.classification_report.get('macro avg', {}) %}
-        <tr class="table-avg">
-          <td><strong>Macro avg</strong></td>
-          <td>{{ (avg.get('precision',0) * 100) | round(1) }}%</td>
-          <td>{{ (avg.get('recall',0) * 100) | round(1) }}%</td>
-          <td>{{ (avg.get('f1-score',0) * 100) | round(1) }}%</td>
-          <td>{{ avg.get('support',0) | int }}</td>
-        </tr>
-      </tbody>
-    </table>
+  <div class="card overflow-hidden mb-md">
+    <div class="p-md border-b border-outline-variant"><h3 class="font-title-lg text-title-lg">Reporte de Clasificación</h3></div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-surface-container-low">
+            <th class="px-md py-base font-label-md text-label-md text-on-surface-variant uppercase">Clase</th>
+            <th class="px-md py-base font-label-md text-label-md text-on-surface-variant uppercase">Precisión</th>
+            <th class="px-md py-base font-label-md text-label-md text-on-surface-variant uppercase">Recall</th>
+            <th class="px-md py-base font-label-md text-label-md text-on-surface-variant uppercase">F1-score</th>
+            <th class="px-md py-base font-label-md text-label-md text-on-surface-variant uppercase">Soporte</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-outline-variant">
+          {% set badgemap = {'win':'bg-secondary-container text-on-secondary-container','draw':'bg-tertiary-fixed text-on-tertiary-fixed-variant','loss':'bg-error-container text-on-error-container'} %}
+          {% for cls in supervised.classes %}
+          {% set rpt = supervised.classification_report.get(cls, {}) %}
+          <tr class="hover:bg-surface-container-low transition-colors">
+            <td class="px-md py-md"><span class="px-sm py-xs rounded-full text-label-md font-label-md {{ badgemap.get(cls,'bg-surface-container text-on-surface-variant') }}">{{ cls }}</span></td>
+            <td class="px-md py-md font-body-md text-body-md">{{ (rpt.precision * 100) | round(1) }}%</td>
+            <td class="px-md py-md font-body-md text-body-md">{{ (rpt.recall * 100) | round(1) }}%</td>
+            <td class="px-md py-md font-body-md text-body-md">{{ (rpt['f1-score'] * 100) | round(1) }}%</td>
+            <td class="px-md py-md font-body-md text-body-md">{{ rpt.support | int }}</td>
+          </tr>
+          {% endfor %}
+          {% set avg = supervised.classification_report.get('macro avg', {}) %}
+          <tr class="bg-surface-container-low font-semibold">
+            <td class="px-md py-md">Macro avg</td>
+            <td class="px-md py-md">{{ (avg.get('precision',0) * 100) | round(1) }}%</td>
+            <td class="px-md py-md">{{ (avg.get('recall',0) * 100) | round(1) }}%</td>
+            <td class="px-md py-md">{{ (avg.get('f1-score',0) * 100) | round(1) }}%</td>
+            <td class="px-md py-md">{{ avg.get('support',0) | int }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
   {% endif %}
 
-  <div class="two-col-grid">
+  <div class="bento-grid">
     <!-- Matriz de confusión -->
     {% if supervised.confusion_matrix %}
-    <div>
-      <h3>Matriz de confusión (train)</h3>
-      <div class="table-wrapper">
-        <table class="data-table confusion-matrix">
+    <div class="card p-md col-span-12 md:col-span-6">
+      <h3 class="font-title-lg text-title-lg mb-md">Matriz de Confusión (train)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-center">
           <thead>
             <tr>
-              <th>Real \ Pred.</th>
-              {% for c in supervised.classes %}<th>{{ c }}</th>{% endfor %}
+              <th class="px-sm py-base font-label-md text-label-md text-on-surface-variant italic">Real \ Pred.</th>
+              {% for c in supervised.classes %}<th class="px-sm py-base font-label-md text-label-md text-on-surface-variant italic">{{ c }}</th>{% endfor %}
             </tr>
           </thead>
           <tbody>
-            {% for i, row in enumerate(supervised.confusion_matrix) %}
+            {% for row in supervised.confusion_matrix %}
+            {% set i = loop.index0 %}
             <tr>
-              <td><strong>{{ supervised.classes[i] }}</strong></td>
-              {% for j, val in enumerate(row) %}
-              <td class="{{ 'cm-diag' if i == j else ('cm-high' if val > 5 else 'cm-low') }}">{{ val }}</td>
+              <td class="px-sm py-base font-label-md text-label-md text-on-surface-variant italic text-left">{{ supervised.classes[i] }}</td>
+              {% for val in row %}
+              {% set j = loop.index0 %}
+              <td class="px-sm py-base">
+                <div class="aspect-square min-w-[56px] flex items-center justify-center rounded-lg border
+                  {% if i == j %}bg-secondary/10 border-secondary/20 text-secondary
+                  {% elif val > 0 %}bg-error-container/30 border-error-container text-error
+                  {% else %}bg-surface-container-low border-outline-variant text-on-surface-variant{% endif %}">
+                  <span class="font-headline-md text-headline-md">{{ val }}</span>
+                </div>
+              </td>
               {% endfor %}
             </tr>
             {% endfor %}
@@ -93,46 +154,45 @@
     </div>
     {% endif %}
 
-    <!-- Feature importances -->
+    <!-- Importancia de variables -->
     {% if supervised.feature_importances %}
-    <div>
-      <h3>Importancia de variables</h3>
-      <div class="chart-container"><canvas id="chartFeatImportance"></canvas></div>
+    <div class="card p-md col-span-12 md:col-span-6">
+      <h3 class="font-title-lg text-title-lg mb-md">Importancia de Variables</h3>
+      <div class="relative h-[300px]"><canvas id="chartFeatImportance"></canvas></div>
     </div>
     {% endif %}
   </div>
 </section>
 {% endif %}
 
-<!-- ══ MODELO NO SUPERVISADO ══════════════════════════════════════════════ -->
+<!-- ══ NO SUPERVISADO ══ -->
 {% if clustering %}
-<section class="section">
-  <h2 class="section-title">Modelo No Supervisado — K-Means Clustering</h2>
-
-  <div class="stats-grid">
-    <div class="stat-card stat-highlight">
-      <div class="stat-value">{{ clustering.k_optimal }}</div>
-      <div class="stat-label">K óptimo</div>
-    </div>
-    <div class="stat-card stat-highlight">
-      <div class="stat-value">{{ clustering.silhouette_score }}</div>
-      <div class="stat-label">Índice de silueta</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-value">{{ clustering.inertia }}</div>
-      <div class="stat-label">Inercia</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-value">{{ clustering.n_samples }}</div>
-      <div class="stat-label">Estadios</div>
-    </div>
+<section>
+  <div class="flex items-center gap-sm mb-md">
+    <span class="material-symbols-outlined text-primary">group_work</span>
+    <h2 class="font-headline-md text-headline-md">K-Means — Validación</h2>
   </div>
-
-  <p class="section-note">
-    El índice de silueta varía entre -1 y 1. Valores cercanos a 1 indican clústeres bien definidos.
-    El valor obtenido ({{ clustering.silhouette_score }}) indica separación moderada, lo cual es esperable
-    dado el número limitado de estadios en el dataset.
-  </p>
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-md mb-md">
+    {% set cm = [
+      (clustering.k_optimal, 'K óptimo'),
+      (clustering.silhouette_score, 'Índice de silueta'),
+      (clustering.inertia, 'Inercia'),
+      (clustering.n_samples, 'Estadios')
+    ] %}
+    {% for value, label in cm %}
+    <div class="card p-md text-center">
+      <div class="font-headline-lg text-headline-lg text-primary">{{ value }}</div>
+      <div class="font-label-md text-label-md text-on-surface-variant mt-xs">{{ label }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="card p-md border-l-4 border-l-tertiary">
+    <p class="font-body-md text-body-md text-on-surface-variant">
+      El índice de silueta varía entre -1 y 1. Valores cercanos a 1 indican clústeres bien definidos.
+      El valor obtenido ({{ clustering.silhouette_score }}) indica una separación moderada, esperable
+      dado el número limitado de estadios en el dataset.
+    </p>
+  </div>
 </section>
 {% endif %}
 {% endblock %}
@@ -143,27 +203,17 @@
 const featData = {{ supervised.feature_importances | tojson }};
 const featLabels = Object.keys(featData);
 const featValues = Object.values(featData).map(v => +(v * 100).toFixed(2));
-const PALETTE = (window.__WC_PALETTE && window.__WC_PALETTE.length >= 6) ? window.__WC_PALETTE : ['#3b82f6','#22c55e','#f59e0b','#ef4444','#8b5cf6','#14b8a6'];
+const PALETTE = (window.__WC_PALETTE && window.__WC_PALETTE.length >= 6) ? window.__WC_PALETTE : ['#006c49','#b87500','#ba1a1a','#0b1c30','#7c839b','#45464d'];
 
 new Chart(document.getElementById('chartFeatImportance'), {
   type: 'bar',
   data: {
     labels: featLabels,
-    datasets: [{
-      label: 'Importancia (%)',
-      data: featValues,
-      backgroundColor: featValues.map((v, i) => PALETTE[i % PALETTE.length] || '#94a3b8'),
-    }]
+    datasets: [{ label: 'Importancia (%)', data: featValues,
+      backgroundColor: featValues.map((v, i) => PALETTE[i % PALETTE.length]) }]
   },
-  options: {
-    indexAxis: 'y',
-    responsive: true,
-    plugins: {
-      title: { display: true, text: 'Importancia de variables (%)', font: { size: 13 } },
-      legend: { display: false }
-    },
-    scales: { x: { beginAtZero: true, max: 35 } }
-  }
+  options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
 });
 {% endif %}
 </script>

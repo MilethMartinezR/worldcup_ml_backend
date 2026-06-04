@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>EDA - WorldCup ML · UPTC</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-tertiary-fixed": "#2a1700",
+                    "surface-container-lowest": "#ffffff",
+                    "surface-container": "#e5eeff",
+                    "on-error-container": "#93000a",
+                    "on-tertiary-container": "#b87500",
+                    "on-secondary-fixed-variant": "#005236",
+                    "surface-container-highest": "#d3e4fe",
+                    "on-primary-container": "#7c839b",
+                    "on-primary-fixed": "#131b2e",
+                    "on-tertiary-fixed-variant": "#653e00",
+                    "surface-tint": "#565e74",
+                    "tertiary-fixed": "#ffddb8",
+                    "primary": "#000000",
+                    "secondary-fixed": "#6ffbbe",
+                    "inverse-surface": "#213145",
+                    "secondary": "#006c49",
+                    "on-primary-fixed-variant": "#3f465c",
+                    "outline-variant": "#c6c6cd",
+                    "on-surface-variant": "#45464d",
+                    "surface-variant": "#d3e4fe",
+                    "tertiary": "#000000",
+                    "primary-container": "#131b2e",
+                    "tertiary-fixed-dim": "#ffb95f",
+                    "inverse-on-surface": "#eaf1ff",
+                    "surface": "#f8f9ff",
+                    "error-container": "#ffdad6",
+                    "secondary-fixed-dim": "#4edea3",
+                    "secondary-container": "#6cf8bb",
+                    "on-surface": "#0b1c30",
+                    "surface-bright": "#f8f9ff",
+                    "error": "#ba1a1a",
+                    "on-secondary-fixed": "#002113",
+                    "surface-container-high": "#dce9ff",
+                    "outline": "#76777d",
+                    "surface-container-low": "#eff4ff",
+                    "on-error": "#ffffff",
+                    "primary-fixed": "#dae2fd",
+                    "on-background": "#0b1c30",
+                    "inverse-primary": "#bec6e0",
+                    "on-tertiary": "#ffffff",
+                    "surface-dim": "#cbdbf5",
+                    "on-secondary": "#ffffff",
+                    "on-secondary-container": "#00714d",
+                    "background": "#f8f9ff",
+                    "tertiary-container": "#2a1700",
+                    "on-primary": "#ffffff",
+                    "primary-fixed-dim": "#bec6e0"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "max-width": "1280px",
+                    "sm": "12px",
+                    "base": "8px",
+                    "margin-desktop": "48px",
+                    "lg": "40px",
+                    "xl": "64px",
+                    "md": "24px",
+                    "gutter": "24px",
+                    "margin-mobile": "16px",
+                    "xs": "4px"
+            },
+            "fontFamily": {
+                    "headline-lg-mobile": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "label-md": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "title-lg": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "body-md": ["Inter"],
+                    "code-md": ["JetBrains Mono"],
+                    "headline-lg": ["Inter"]
+            },
+            "fontSize": {
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "code-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #F8FAFC;
+        }
+        .chart-card {
+            background: #ffffff;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+            border-radius: 0.5rem;
+        }
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest fixed top-0 w-full z-50 border-b border-outline-variant shadow-sm">
+<div class="flex justify-between items-center w-full px-margin-desktop py-base max-w-max-width mx-auto">
+<div class="flex items-center gap-base">
+<span class="font-headline-md text-headline-md font-bold text-primary">WorldCup ML · UPTC</span>
+</div>
+<div class="flex items-center gap-md">
+<div class="relative hidden md:block">
+<input class="bg-surface-container-low border-none rounded-full px-md py-xs text-body-md w-64 focus:ring-2 focus:ring-primary/10 transition-all" placeholder="Search insights..." type="text"/>
+</div>
+<div class="flex items-center gap-sm">
+<button class="material-symbols-outlined text-on-surface-variant hover:bg-surface-container transition-colors duration-200 p-xs rounded-full">notifications</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:bg-surface-container transition-colors duration-200 p-xs rounded-full">settings</button>
+<div class="w-8 h-8 rounded-full bg-surface-container-highest overflow-hidden border border-outline-variant">
+<img alt="User" class="w-full h-full object-cover" data-alt="A professional headshot of a male data analyst in a minimalist modern studio setting. The lighting is soft and high-key, emphasizing a clean, corporate light-mode aesthetic. He wears a neutral-toned shirt, and the background is a solid, slightly off-white wall, ensuring a distraction-free and academic focus appropriate for a research environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDCQsTamv4Tw-8I4EoQEMcQJ1iXrqDZBV64gSsFOQT_wXJdIGBbmEvlYVcrlJENEJBGRZvDpPomAIlq29BtxDL1QJEOlnwo1wUOfUnU9jF92WU5IIZ_5nnK65dAKGAVxO9xBiWlc1gbLu6bt7CNCS6YrBcwsbvLgU8nria7U1VHWNqXZNvr3FqwLa3Yll2F2Vk-MCDRKen39pW-KzUx7L-WX3gtrYzf8e2oXP0RjVqZx6GDbpsjsa6oqzTT1Au4K-FCKpmd3MLkTtY"/>
+</div>
+</div>
+</div>
+</div>
+</header>
+<div class="flex pt-[64px]">
+<!-- SideNavBar -->
+<aside class="flex flex-col fixed left-0 top-0 h-full z-40 bg-surface-container-lowest border-r border-outline-variant shadow-sm w-64 hidden lg:flex pt-[64px]">
+<div class="px-md py-lg">
+<div class="flex flex-col gap-xs mb-xl">
+<span class="font-title-lg text-title-lg font-bold text-primary">UPTC Analytics</span>
+<span class="font-label-md text-label-md text-on-surface-variant">ML Research Lab</span>
+</div>
+<nav class="flex flex-col">
+<a class="flex items-center gap-sm px-md py-base my-xs mx-sm cursor-pointer text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all duration-150" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-sm px-md py-base my-xs mx-sm cursor-pointer text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all duration-150" href="#">
+<span class="material-symbols-outlined">online_prediction</span>
+<span class="font-label-md text-label-md">Prediction</span>
+</a>
+<a class="flex items-center gap-sm px-md py-base my-xs mx-sm cursor-pointer bg-secondary-container text-on-secondary-container font-semibold rounded-lg transition-all duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">analytics</span>
+<span class="font-label-md text-label-md">EDA</span>
+</a>
+<a class="flex items-center gap-sm px-md py-base my-xs mx-sm cursor-pointer text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all duration-150" href="#">
+<span class="material-symbols-outlined">group_work</span>
+<span class="font-label-md text-label-md">Clusters</span>
+</a>
+<a class="flex items-center gap-sm px-md py-base my-xs mx-sm cursor-pointer text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all duration-150" href="#">
+<span class="material-symbols-outlined">query_stats</span>
+<span class="font-label-md text-label-md">Metrics</span>
+</a>
+<a class="flex items-center gap-sm px-md py-base my-xs mx-sm cursor-pointer text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all duration-150" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="font-label-md text-label-md">History</span>
+</a>
+</nav>
+<div class="mt-xl px-md">
+<button class="w-full bg-primary text-on-primary py-sm rounded-lg font-label-md text-label-md flex items-center justify-center gap-base hover:opacity-90 transition-all">
+<span class="material-symbols-outlined">add</span>
+                        New Analysis
+                    </button>
+</div>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 lg:ml-64 p-margin-desktop max-w-max-width mx-auto w-full">
+<header class="mb-lg">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Exploratory Data Analysis</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-xs">Deep dive into FIFA World Cup historical match trends and statistical distributions.</p>
+</header>
+<!-- Bento Grid Dashboard -->
+<div class="bento-grid">
+<!-- KPI Bar -->
+<div class="col-span-12 grid grid-cols-1 md:grid-cols-4 gap-md mb-base">
+<div class="chart-card p-md flex items-center gap-md">
+<div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">sports_soccer</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface-variant uppercase">Total Matches</p>
+<p class="font-headline-md text-headline-md">900+</p>
+</div>
+</div>
+<div class="chart-card p-md flex items-center gap-md">
+<div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-secondary-container">flag</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface-variant uppercase">Avg Goals/Game</p>
+<p class="font-headline-md text-headline-md">2.84</p>
+</div>
+</div>
+<div class="chart-card p-md flex items-center gap-md">
+<div class="w-12 h-12 rounded-full bg-surface-container-highest flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant">groups</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface-variant uppercase">Unique Nations</p>
+<p class="font-headline-md text-headline-md">80</p>
+</div>
+</div>
+<div class="chart-card p-md flex items-center gap-md">
+<div class="w-12 h-12 rounded-full bg-error-container flex items-center justify-center">
+<span class="material-symbols-outlined text-on-error-container">trending_up</span>
+</div>
+<div>
+<p class="font-label-md text-label-md text-on-surface-variant uppercase">Prediction Acc.</p>
+<p class="font-headline-md text-headline-md">74%</p>
+</div>
+</div>
+</div>
+<!-- Outcome Donut Chart -->
+<div class="col-span-12 lg:col-span-4 chart-card p-md flex flex-col">
+<div class="flex justify-between items-start mb-md">
+<h3 class="font-title-lg text-title-lg text-on-surface">Match Outcomes</h3>
+<span class="material-symbols-outlined text-on-surface-variant">more_vert</span>
+</div>
+<div class="flex-1 flex flex-col items-center justify-center py-lg relative">
+<!-- Custom SVG Donut -->
+<svg class="w-48 h-48 transform -rotate-90">
+<circle cx="96" cy="96" fill="transparent" r="80" stroke="#f1f5f9" stroke-width="24"></circle>
+<circle cx="96" cy="96" fill="transparent" r="80" stroke="#000000" stroke-dasharray="502" stroke-dashoffset="250" stroke-width="24"></circle>
+<circle cx="96" cy="96" fill="transparent" r="80" stroke="#006c49" stroke-dasharray="502" stroke-dashoffset="400" stroke-width="24"></circle>
+<circle cx="96" cy="96" fill="transparent" r="80" stroke="#ba1a1a" stroke-dasharray="502" stroke-dashoffset="480" stroke-width="24"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="font-headline-lg text-headline-lg">900</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Matches</span>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-xs mt-md">
+<div class="text-center">
+<div class="flex items-center justify-center gap-xs mb-xs">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="font-label-md text-label-md">Home Win</span>
+</div>
+<span class="font-title-lg text-title-lg">50%</span>
+</div>
+<div class="text-center">
+<div class="flex items-center justify-center gap-xs mb-xs">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-label-md text-label-md">Draw</span>
+</div>
+<span class="font-title-lg text-title-lg">30%</span>
+</div>
+<div class="text-center">
+<div class="flex items-center justify-center gap-xs mb-xs">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+<span class="font-label-md text-label-md">Away Win</span>
+</div>
+<span class="font-title-lg text-title-lg">20%</span>
+</div>
+</div>
+</div>
+<!-- Goal Distribution Bars -->
+<div class="col-span-12 lg:col-span-8 chart-card p-md">
+<div class="flex justify-between items-start mb-md">
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface">Goal Distribution</h3>
+<p class="font-label-md text-label-md text-on-surface-variant">Frequency of total goals per match (1930-2022)</p>
+</div>
+<div class="flex gap-sm">
+<button class="bg-surface-container hover:bg-surface-container-high px-sm py-xs rounded-lg text-label-md font-label-md">1930 - 2022</button>
+</div>
+</div>
+<div class="h-[280px] flex items-end justify-between gap-base px-sm">
+<!-- Simulated Bar Chart -->
+<div class="flex-1 flex flex-col items-center gap-xs">
+<div class="w-full bg-surface-container-highest rounded-t-lg" style="height: 15%"></div>
+<span class="font-label-md text-label-md">0</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-xs">
+<div class="w-full bg-surface-container-highest rounded-t-lg" style="height: 35%"></div>
+<span class="font-label-md text-label-md">1</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-xs">
+<div class="w-full bg-primary rounded-t-lg" style="height: 85%"></div>
+<span class="font-label-md text-label-md">2</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-xs">
+<div class="w-full bg-primary rounded-t-lg" style="height: 100%"></div>
+<span class="font-label-md text-label-md">3</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-xs">
+<div class="w-full bg-primary rounded-t-lg" style="height: 70%"></div>
+<span class="font-label-md text-label-md">4</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-xs">
+<div class="w-full bg-surface-container-highest rounded-t-lg" style="height: 40%"></div>
+<span class="font-label-md text-label-md">5</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-xs">
+<div class="w-full bg-surface-container-highest rounded-t-lg" style="height: 20%"></div>
+<span class="font-label-md text-label-md">6</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-xs">
+<div class="w-full bg-surface-container-highest rounded-t-lg" style="height: 10%"></div>
+<span class="font-label-md text-label-md">7+</span>
+</div>
+</div>
+</div>
+<!-- Historical Evolution Lines -->
+<div class="col-span-12 lg:col-span-7 chart-card p-md">
+<div class="flex justify-between items-start mb-md">
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface">Goal Evolution Over Time</h3>
+<p class="font-label-md text-label-md text-on-surface-variant">Average goals scored per edition</p>
+</div>
+<div class="flex items-center gap-md">
+<div class="flex items-center gap-xs">
+<span class="w-3 h-0.5 bg-primary"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Overall</span>
+</div>
+<div class="flex items-center gap-xs">
+<span class="w-3 h-0.5 bg-secondary"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Group Stage</span>
+</div>
+</div>
+</div>
+<!-- Simplified Line Path Representation -->
+<div class="h-[250px] relative overflow-hidden flex items-end">
+<svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 800 200">
+<path d="M0,150 L100,100 L200,120 L300,60 L400,80 L500,40 L600,70 L700,50 L800,90" fill="none" stroke="#000000" stroke-width="3"></path>
+<path d="M0,170 L100,130 L200,150 L300,100 L400,120 L500,80 L600,110 L700,90 L800,130" fill="none" stroke="#006c49" stroke-dasharray="4" stroke-width="2"></path>
+</svg>
+<div class="absolute bottom-0 w-full flex justify-between px-xs border-t border-outline-variant pt-xs">
+<span class="font-label-md text-label-md">1930</span>
+<span class="font-label-md text-label-md">1954</span>
+<span class="font-label-md text-label-md">1978</span>
+<span class="font-label-md text-label-md">2002</span>
+<span class="font-label-md text-label-md">2022</span>
+</div>
+</div>
+</div>
+<!-- Top Teams Performance -->
+<div class="col-span-12 lg:col-span-5 chart-card p-md">
+<h3 class="font-title-lg text-title-lg text-on-surface mb-md">Top Nations Performance</h3>
+<div class="flex flex-col gap-sm">
+<!-- Brazil -->
+<div class="flex flex-col gap-xs">
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-xs">
+<span class="font-body-md text-body-md font-semibold">Brazil</span>
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant">Win Rate: 68%</span>
+</div>
+<div class="w-full bg-surface-container-low h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[68%] transition-all duration-1000"></div>
+</div>
+</div>
+<!-- Germany -->
+<div class="flex flex-col gap-xs">
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-xs">
+<span class="font-body-md text-body-md font-semibold">Germany</span>
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant">Win Rate: 62%</span>
+</div>
+<div class="w-full bg-surface-container-low h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[62%] transition-all duration-1000"></div>
+</div>
+</div>
+<!-- Italy -->
+<div class="flex flex-col gap-xs">
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-xs">
+<span class="font-body-md text-body-md font-semibold">Italy</span>
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant">Win Rate: 58%</span>
+</div>
+<div class="w-full bg-surface-container-low h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[58%] transition-all duration-1000"></div>
+</div>
+</div>
+<!-- Argentina -->
+<div class="flex flex-col gap-xs">
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-xs">
+<span class="font-body-md text-body-md font-semibold">Argentina</span>
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span class="material-symbols-outlined text-secondary text-[16px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant">Win Rate: 54%</span>
+</div>
+<div class="w-full bg-surface-container-low h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[54%] transition-all duration-1000"></div>
+</div>
+</div>
+</div>
+<button class="w-full mt-lg py-base border border-outline hover:bg-surface-container transition-all rounded-lg font-label-md text-label-md">View Full Standings</button>
+</div>
+<!-- Recent Data Ingestion -->
+<div class="col-span-12 chart-card overflow-hidden">
+<div class="p-md border-b border-outline-variant bg-surface-container-low flex justify-between items-center">
+<h3 class="font-title-lg text-title-lg text-on-surface">Recent Datasets</h3>
+<div class="flex gap-sm">
+<span class="px-sm py-xs bg-secondary-container text-on-secondary-container rounded-full text-label-md font-label-md">CSV</span>
+<span class="px-sm py-xs bg-primary-fixed text-on-primary-fixed rounded-full text-label-md font-label-md">SQL</span>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead class="bg-surface-container-lowest">
+<tr class="border-b border-outline-variant">
+<th class="px-md py-sm font-label-md text-label-md text-on-surface-variant uppercase">Dataset Name</th>
+<th class="px-md py-sm font-label-md text-label-md text-on-surface-variant uppercase">Date</th>
+<th class="px-md py-sm font-label-md text-label-md text-on-surface-variant uppercase">Records</th>
+<th class="px-md py-sm font-label-md text-label-md text-on-surface-variant uppercase">Status</th>
+<th class="px-md py-sm font-label-md text-label-md text-on-surface-variant uppercase">Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="border-b border-outline-variant hover:bg-surface-container-low transition-colors">
+<td class="px-md py-sm font-body-md text-body-md font-medium">Qatar_2022_Raw_Match_Data</td>
+<td class="px-md py-sm font-body-md text-body-md">Oct 12, 2023</td>
+<td class="px-md py-sm font-body-md text-body-md">64,203</td>
+<td class="px-md py-sm">
+<span class="bg-emerald-50 text-emerald-700 px-sm py-1 rounded-full text-label-md font-label-md">Verified</span>
+</td>
+<td class="px-md py-sm text-primary cursor-pointer hover:underline font-label-md text-label-md">Explore</td>
+</tr>
+<tr class="border-b border-outline-variant hover:bg-surface-container-low transition-colors">
+<td class="px-md py-sm font-body-md text-body-md font-medium">Historical_WC_1930_2018</td>
+<td class="px-md py-sm font-body-md text-body-md">Sep 05, 2023</td>
+<td class="px-md py-sm font-body-md text-body-md">836,112</td>
+<td class="px-md py-sm">
+<span class="bg-emerald-50 text-emerald-700 px-sm py-1 rounded-full text-label-md font-label-md">Verified</span>
+</td>
+<td class="px-md py-sm text-primary cursor-pointer hover:underline font-label-md text-label-md">Explore</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-md py-sm font-body-md text-body-md font-medium">Player_Aggregated_Stats_V3</td>
+<td class="px-md py-sm font-body-md text-body-md">Aug 22, 2023</td>
+<td class="px-md py-sm font-body-md text-body-md">12,400</td>
+<td class="px-md py-sm">
+<span class="bg-surface-container-highest text-on-surface-variant px-sm py-1 rounded-full text-label-md font-label-md">Processing</span>
+</td>
+<td class="px-md py-sm text-primary cursor-pointer hover:underline font-label-md text-label-md">Explore</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- Mobile Navigation -->
+<nav class="fixed bottom-0 w-full bg-surface-container-lowest border-t border-outline-variant flex md:hidden justify-around py-sm z-50">
+<a class="flex flex-col items-center gap-xs text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-md text-label-md">Home</span>
+</a>
+<a class="flex flex-col items-center gap-xs text-primary font-bold" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">analytics</span>
+<span class="font-label-md text-label-md">EDA</span>
+</a>
+<a class="flex flex-col items-center gap-xs text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">online_prediction</span>
+<span class="font-label-md text-label-md">Predict</span>
+</a>
+<a class="flex flex-col items-center gap-xs text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">account_circle</span>
+<span class="font-label-md text-label-md">User</span>
+</a>
+</nav>
+<script>
+        // Micro-interactions for hovering bento cards
+        document.querySelectorAll('.chart-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-2px)';
+                card.style.transition = 'transform 0.2s ease-out';
+                card.style.boxShadow = '0 10px 15px -3px rgba(15, 23, 42, 0.08)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0)';
+                card.style.boxShadow = '0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03)';
+            });
+        });
+
+        // Simple animation trigger for progress bars
+        window.addEventListener('load', () => {
+            document.querySelectorAll('.w-full.bg-primary.h-full').forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 200);
+            });
+        });
+    </script>
+</body></html>

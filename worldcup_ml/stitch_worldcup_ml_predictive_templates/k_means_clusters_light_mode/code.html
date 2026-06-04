@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WorldCup ML - Cluster Analysis</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@400&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9ff;
+        }
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed": "#2a1700",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container": "#e5eeff",
+                        "on-error-container": "#93000a",
+                        "on-tertiary-container": "#b87500",
+                        "on-secondary-fixed-variant": "#005236",
+                        "surface-container-highest": "#d3e4fe",
+                        "on-primary-container": "#7c839b",
+                        "on-primary-fixed": "#131b2e",
+                        "on-tertiary-fixed-variant": "#653e00",
+                        "surface-tint": "#565e74",
+                        "tertiary-fixed": "#ffddb8",
+                        "primary": "#000000",
+                        "secondary-fixed": "#6ffbbe",
+                        "inverse-surface": "#213145",
+                        "secondary": "#006c49",
+                        "on-primary-fixed-variant": "#3f465c",
+                        "outline-variant": "#c6c6cd",
+                        "on-surface-variant": "#45464d",
+                        "surface-variant": "#d3e4fe",
+                        "tertiary": "#000000",
+                        "primary-container": "#131b2e",
+                        "tertiary-fixed-dim": "#ffb95f",
+                        "inverse-on-surface": "#eaf1ff",
+                        "surface": "#f8f9ff",
+                        "error-container": "#ffdad6",
+                        "secondary-fixed-dim": "#4edea3",
+                        "secondary-container": "#6cf8bb",
+                        "on-surface": "#0b1c30",
+                        "surface-bright": "#f8f9ff",
+                        "error": "#ba1a1a",
+                        "on-secondary-fixed": "#002113",
+                        "surface-container-high": "#dce9ff",
+                        "outline": "#76777d",
+                        "surface-container-low": "#eff4ff",
+                        "on-error": "#ffffff",
+                        "primary-fixed": "#dae2fd",
+                        "on-background": "#0b1c30",
+                        "inverse-primary": "#bec6e0",
+                        "on-tertiary": "#ffffff",
+                        "surface-dim": "#cbdbf5",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-container": "#00714d",
+                        "background": "#f8f9ff",
+                        "tertiary-container": "#2a1700",
+                        "on-primary": "#ffffff",
+                        "primary-fixed-dim": "#bec6e0"
+                    },
+                    "spacing": {
+                        "max-width": "1280px",
+                        "sm": "12px",
+                        "base": "8px",
+                        "margin-desktop": "48px",
+                        "lg": "40px",
+                        "xl": "64px",
+                        "md": "24px",
+                        "gutter": "24px",
+                        "margin-mobile": "16px",
+                        "xs": "4px"
+                    },
+                    "fontSize": {
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-surface">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest dark:bg-surface-container-lowest border-b border-outline-variant shadow-sm sticky top-0 z-50">
+<div class="flex justify-between items-center w-full px-margin-desktop py-base max-w-max-width mx-auto">
+<div class="flex items-center gap-md">
+<span class="font-headline-md text-headline-md font-bold text-primary dark:text-primary">WorldCup ML · UPTC</span>
+</div>
+<div class="flex items-center gap-md">
+<div class="hidden md:flex items-center bg-surface-container-low px-sm py-xs rounded-full border border-outline-variant">
+<span class="material-symbols-outlined text-on-surface-variant">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-md w-64" placeholder="Search clusters..." type="text"/>
+</div>
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined p-xs cursor-pointer text-on-surface-variant hover:bg-surface-container transition-colors duration-200 rounded-full">notifications</span>
+<span class="material-symbols-outlined p-xs cursor-pointer text-on-surface-variant hover:bg-surface-container transition-colors duration-200 rounded-full">settings</span>
+<img alt="User Analyst Profile" class="w-8 h-8 rounded-full border border-outline-variant shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCAg1VS9DcblxbtfMUkM4r1K-cwobMoQdm6BEcAqjI1o6JHFUQCGyGwswGevKf2rh-uWtH0VTrMBq0vZs1ASW10-RBFztZZkcE5ARePZInHrGR9TuFniWzF_-ErgKnr6oyHbGjN7x3-3ojt256erQJwuRH9zC2TH3n-NiGshKVJbXMse5uZmF6mGop7wN9Cpxfatu9vrGIYhPoFAhrHCNfSOpVvgwa5hZwRs8cBioJAsw9vyBZ92MUkOfl8Hq_J1awSCXuWLhMcEOk"/>
+</div>
+</div>
+</div>
+</header>
+<div class="flex max-w-max-width mx-auto min-h-screen">
+<!-- SideNavBar -->
+<nav class="flex flex-col w-64 border-r border-outline-variant bg-surface-container-lowest pt-lg px-sm">
+<div class="mb-xl px-sm">
+<div class="flex items-center gap-sm mb-xs">
+<span class="material-symbols-outlined text-primary text-3xl">analytics</span>
+<h2 class="font-title-lg text-title-lg font-bold text-primary">UPTC Analytics</h2>
+</div>
+<p class="text-on-surface-variant text-label-md px-base">ML Research Lab</p>
+</div>
+<div class="flex flex-col gap-xs mb-xl">
+<div class="flex items-center gap-sm px-md py-base cursor-pointer text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all duration-150">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</div>
+<div class="flex items-center gap-sm px-md py-base cursor-pointer text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all duration-150">
+<span class="material-symbols-outlined">online_prediction</span>
+<span class="font-label-md text-label-md">Prediction</span>
+</div>
+<div class="flex items-center gap-sm px-md py-base cursor-pointer text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all duration-150">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-label-md text-label-md">EDA</span>
+</div>
+<!-- ACTIVE TAB: Clusters -->
+<div class="flex items-center gap-sm px-md py-base cursor-pointer bg-secondary-container text-on-secondary-container font-semibold rounded-lg shadow-sm">
+<span class="material-symbols-outlined">group_work</span>
+<span class="font-label-md text-label-md">Clusters</span>
+</div>
+<div class="flex items-center gap-sm px-md py-base cursor-pointer text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all duration-150">
+<span class="material-symbols-outlined">query_stats</span>
+<span class="font-label-md text-label-md">Metrics</span>
+</div>
+<div class="flex items-center gap-sm px-md py-base cursor-pointer text-on-surface-variant hover:bg-surface-container-low rounded-lg transition-all duration-150">
+<span class="material-symbols-outlined">history</span>
+<span class="font-label-md text-label-md">History</span>
+</div>
+</div>
+<button class="mx-sm bg-primary text-on-primary font-label-md text-label-md py-base rounded-lg shadow-sm hover:opacity-90 active:opacity-80 transition-all">
+                New Analysis
+            </button>
+</nav>
+<!-- Main Content -->
+<main class="flex-1 p-margin-desktop overflow-y-auto">
+<header class="mb-xl">
+<h1 class="font-headline-lg text-headline-lg text-on-surface mb-xs">K-Means Cluster Profiling</h1>
+<p class="text-on-surface-variant text-body-lg">Advanced unsupervised learning results for match-day performance segments.</p>
+</header>
+<!-- Optimization Section: Elbow & Silhouette -->
+<section class="bento-grid mb-xl">
+<!-- Elbow Method -->
+<div class="col-span-12 lg:col-span-7 bg-surface-container-lowest border border-outline-variant p-md rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+<div class="flex justify-between items-start mb-lg">
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface">Elbow Method</h3>
+<p class="text-on-surface-variant text-body-md">Inertia vs. Number of Clusters</p>
+</div>
+<span class="material-symbols-outlined text-outline">info</span>
+</div>
+<!-- Mock Line Chart for Elbow Method -->
+<div class="relative h-64 w-full bg-surface-container-low rounded-lg flex items-end p-base border border-outline-variant/50 overflow-hidden">
+<svg class="w-full h-full text-secondary" viewbox="0 0 400 200">
+<path d="M 10 180 Q 40 160, 80 100 T 150 60 T 230 45 T 320 40 T 390 38" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"></path>
+<circle cx="150" cy="60" fill="#000" r="6"></circle>
+<text class="text-[10px] font-bold fill-primary" x="160" y="55">Optimal K=4</text>
+<!-- Grid lines -->
+<line stroke="#c6c6cd" stroke-dasharray="4" x1="0" x2="400" y1="180" y2="180"></line>
+<line stroke="#c6c6cd" stroke-dasharray="4" x1="0" x2="400" y1="130" y2="130"></line>
+<line stroke="#c6c6cd" stroke-dasharray="4" x1="0" x2="400" y1="80" y2="80"></line>
+</svg>
+<div class="absolute inset-0 flex items-center justify-center opacity-10 pointer-events-none">
+<span class="material-symbols-outlined text-9xl">show_chart</span>
+</div>
+</div>
+</div>
+<!-- Silhouette Analysis -->
+<div class="col-span-12 lg:col-span-5 bg-surface-container-lowest border border-outline-variant p-md rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+<div class="flex justify-between items-start mb-lg">
+<div>
+<h3 class="font-title-lg text-title-lg text-on-surface">Silhouette Score</h3>
+<p class="text-on-surface-variant text-body-md">Mean separation validation</p>
+</div>
+<div class="text-right">
+<span class="font-headline-md text-headline-md text-secondary">0.72</span>
+<p class="text-on-surface-variant text-label-md">Global Avg</p>
+</div>
+</div>
+<!-- Silhouette Bar Chart -->
+<div class="space-y-sm">
+<div class="group">
+<div class="flex justify-between text-label-md text-on-surface-variant mb-xs">
+<span>Cluster 0</span>
+<span>0.84</span>
+</div>
+<div class="h-3 w-full bg-surface-container-low rounded-full overflow-hidden">
+<div class="h-full bg-secondary-container rounded-full" style="width: 84%"></div>
+</div>
+</div>
+<div class="group">
+<div class="flex justify-between text-label-md text-on-surface-variant mb-xs">
+<span>Cluster 1</span>
+<span>0.61</span>
+</div>
+<div class="h-3 w-full bg-surface-container-low rounded-full overflow-hidden">
+<div class="h-full bg-secondary-container/70 rounded-full" style="width: 61%"></div>
+</div>
+</div>
+<div class="group">
+<div class="flex justify-between text-label-md text-on-surface-variant mb-xs">
+<span>Cluster 2</span>
+<span>0.78</span>
+</div>
+<div class="h-3 w-full bg-surface-container-low rounded-full overflow-hidden">
+<div class="h-full bg-secondary-container rounded-full" style="width: 78%"></div>
+</div>
+</div>
+<div class="group">
+<div class="flex justify-between text-label-md text-on-surface-variant mb-xs">
+<span>Cluster 3</span>
+<span>0.65</span>
+</div>
+<div class="h-3 w-full bg-surface-container-low rounded-full overflow-hidden">
+<div class="h-full bg-secondary-container/70 rounded-full" style="width: 65%"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Cluster Profile Grid -->
+<section>
+<div class="flex items-center justify-between mb-lg">
+<h2 class="font-title-lg text-title-lg text-on-surface">Cluster Profiles</h2>
+<div class="flex gap-base">
+<button class="flex items-center gap-xs px-sm py-xs border border-outline-variant rounded-lg text-label-md bg-surface-container-lowest hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined text-[18px]">download</span> Export Report
+                        </button>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-md">
+<!-- Cluster 0: High Dominance -->
+<div class="bg-surface-container-lowest border-l-4 border-l-secondary border border-outline-variant p-md rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.05)] hover:shadow-md transition-shadow">
+<div class="flex justify-between items-center mb-base">
+<span class="bg-secondary-container text-on-secondary-container px-base py-xs rounded-full text-label-md">Cluster 0</span>
+<span class="text-on-surface-variant text-label-md">28% of Data</span>
+</div>
+<h4 class="font-title-lg text-title-lg text-on-surface mb-sm">High Dominance</h4>
+<div class="space-y-base mb-lg">
+<div class="flex justify-between text-body-md text-on-surface-variant">
+<span>Avg. Possession</span>
+<span class="font-semibold text-on-surface">64.2%</span>
+</div>
+<div class="flex justify-between text-body-md text-on-surface-variant">
+<span>Pass Accuracy</span>
+<span class="font-semibold text-on-surface">88.1%</span>
+</div>
+<div class="flex justify-between text-body-md text-on-surface-variant">
+<span>Total Shots</span>
+<span class="font-semibold text-on-surface">15.4</span>
+</div>
+</div>
+<div class="pt-base border-t border-outline-variant">
+<p class="text-label-md text-on-surface-variant uppercase tracking-wider mb-xs">Dominant Feature</p>
+<div class="flex items-center gap-xs text-secondary font-bold">
+<span class="material-symbols-outlined">bolt</span>
+<span>Offensive Control</span>
+</div>
+</div>
+</div>
+<!-- Cluster 1: Counter-Attack -->
+<div class="bg-surface-container-lowest border-l-4 border-l-tertiary-fixed-dim border border-outline-variant p-md rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.05)] hover:shadow-md transition-shadow">
+<div class="flex justify-between items-center mb-base">
+<span class="bg-tertiary-fixed text-on-tertiary-fixed px-base py-xs rounded-full text-label-md">Cluster 1</span>
+<span class="text-on-surface-variant text-label-md">34% of Data</span>
+</div>
+<h4 class="font-title-lg text-title-lg text-on-surface mb-sm">Counter-Attack</h4>
+<div class="space-y-base mb-lg">
+<div class="flex justify-between text-body-md text-on-surface-variant">
+<span>Avg. Possession</span>
+<span class="font-semibold text-on-surface">41.8%</span>
+</div>
+<div class="flex justify-between text-body-md text-on-surface-variant">
+<span>Sprints/Match</span>
+<span class="font-semibold text-on-surface">112</span>
+</div>
+<div class="flex justify-between text-body-md text-on-surface-variant">
+<span>Efficiency</span>
+<span class="font-semibold text-on-surface">high</span>
+</div>
+</div>
+<div class="pt-base border-t border-outline-variant">
+<p class="text-label-md text-on-surface-variant uppercase tracking-wider mb-xs">Dominant Feature</p>
+<div class="flex items-center gap-xs text-on-tertiary-container font-bold">
+<span class="material-symbols-outlined">speed</span>
+<span>Transition Speed</span>
+</div>
+</div>
+</div>
+<!-- Cluster 2: Defensive Block -->
+<div class="bg-surface-container-lowest border-l-4 border-l-primary-fixed-dim border border-outline-variant p-md rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.05)] hover:shadow-md transition-shadow">
+<div class="flex justify-between items-center mb-base">
+<span class="bg-primary-fixed text-on-primary-fixed px-base py-xs rounded-full text-label-md">Cluster 2</span>
+<span class="text-on-surface-variant text-label-md">22% of Data</span>
+</div>
+<h4 class="font-title-lg text-title-lg text-on-surface mb-sm">Defensive Block</h4>
+<div class="space-y-base mb-lg">
+<div class="flex justify-between text-body-md text-on-surface-variant">
+<span>Interceptions</span>
+<span class="font-semibold text-on-surface">24.5</span>
+</div>
+<div class="flex justify-between text-body-md text-on-surface-variant">
+<span>Clearances</span>
+<span class="font-semibold text-on-surface">18.9</span>
+</div>
+<div class="flex justify-between text-body-md text-on-surface-variant">
+<span>Fouls</span>
+<span class="font-semibold text-on-surface">12.1</span>
+</div>
+</div>
+<div class="pt-base border-t border-outline-variant">
+<p class="text-label-md text-on-surface-variant uppercase tracking-wider mb-xs">Dominant Feature</p>
+<div class="flex items-center gap-xs text-on-primary-fixed-variant font-bold">
+<span class="material-symbols-outlined">shield</span>
+<span>Zonal Coverage</span>
+</div>
+</div>
+</div>
+<!-- Cluster 3: Volatile Play -->
+<div class="bg-surface-container-lowest border-l-4 border-l-error border border-outline-variant p-md rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.05)] hover:shadow-md transition-shadow">
+<div class="flex justify-between items-center mb-base">
+<span class="bg-error-container text-on-error-container px-base py-xs rounded-full text-label-md">Cluster 3</span>
+<span class="text-on-surface-variant text-label-md">16% of Data</span>
+</div>
+<h4 class="font-title-lg text-title-lg text-on-surface mb-sm">Volatile Play</h4>
+<div class="space-y-base mb-lg">
+<div class="flex justify-between text-body-md text-on-surface-variant">
+<span>Poss. Loss</span>
+<span class="font-semibold text-on-surface">32.1%</span>
+</div>
+<div class="flex justify-between text-body-md text-on-surface-variant">
+<span>Yellow Cards</span>
+<span class="font-semibold text-on-surface">3.4</span>
+</div>
+<div class="flex justify-between text-body-md text-on-surface-variant">
+<span>Accuracy</span>
+<span class="font-semibold text-on-surface">71%</span>
+</div>
+</div>
+<div class="pt-base border-t border-outline-variant">
+<p class="text-label-md text-on-surface-variant uppercase tracking-wider mb-xs">Dominant Feature</p>
+<div class="flex items-center gap-xs text-error font-bold">
+<span class="material-symbols-outlined">warning</span>
+<span>High Variance</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Clustering Detail Table -->
+<section class="mt-xl">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-[0_1px_3px_rgba(15,23,42,0.05)]">
+<div class="p-md border-b border-outline-variant bg-surface-container-low/30">
+<h3 class="font-title-lg text-title-lg text-on-surface">Raw Centroids &amp; Feature Impact</h3>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full border-collapse">
+<thead>
+<tr class="bg-surface-container-low">
+<th class="text-left py-md px-md text-label-md font-bold text-on-surface-variant uppercase border-b border-outline-variant">Feature</th>
+<th class="text-center py-md px-base text-label-md font-bold text-on-surface-variant uppercase border-b border-outline-variant">C0 (Lead)</th>
+<th class="text-center py-md px-base text-label-md font-bold text-on-surface-variant uppercase border-b border-outline-variant">C1 (Counter)</th>
+<th class="text-center py-md px-base text-label-md font-bold text-on-surface-variant uppercase border-b border-outline-variant">C2 (Def)</th>
+<th class="text-center py-md px-base text-label-md font-bold text-on-surface-variant uppercase border-b border-outline-variant">C3 (Vol)</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-sm px-md font-medium text-body-md text-on-surface">Goals Forecasted</td>
+<td class="py-sm px-base text-center text-body-md">2.41</td>
+<td class="py-sm px-base text-center text-body-md">1.18</td>
+<td class="py-sm px-base text-center text-body-md">0.82</td>
+<td class="py-sm px-base text-center text-body-md">1.05</td>
+</tr>
+<tr class="bg-slate-50/50 hover:bg-surface-container-low transition-colors">
+<td class="py-sm px-md font-medium text-body-md text-on-surface">Corners Forced</td>
+<td class="py-sm px-base text-center text-body-md">8.2</td>
+<td class="py-sm px-base text-center text-body-md">4.5</td>
+<td class="py-sm px-base text-center text-body-md">2.1</td>
+<td class="py-sm px-base text-center text-body-md">5.4</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-sm px-md font-medium text-body-md text-on-surface">Average Distance (km)</td>
+<td class="py-sm px-base text-center text-body-md">108.4</td>
+<td class="py-sm px-base text-center text-body-md">112.9</td>
+<td class="py-sm px-base text-center text-body-md">105.2</td>
+<td class="py-sm px-base text-center text-body-md">102.7</td>
+</tr>
+<tr class="bg-slate-50/50 hover:bg-surface-container-low transition-colors">
+<td class="py-sm px-md font-medium text-body-md text-on-surface">Ball Recovery Rate</td>
+<td class="py-sm px-base text-center text-body-md">78%</td>
+<td class="py-sm px-base text-center text-body-md">82%</td>
+<td class="py-sm px-base text-center text-body-md">91%</td>
+<td class="py-sm px-base text-center text-body-md">64%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</main>
+</div>
+<script>
+        // Simple interactive micro-interaction for cards
+        document.querySelectorAll('.grid > div').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-4px)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body></html>
